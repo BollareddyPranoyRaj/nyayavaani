@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: nyayavaani-voice
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - GNANI_API_KEY=${GNANI_API_KEY:-}
+    restart: unless-stopped

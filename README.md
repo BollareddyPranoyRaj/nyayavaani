@@ -1,9 +1,9 @@
 # ⚖️ NyayaVaani (न्यायवाणी / న్యాయవాణి)
 ### AI Vernacular Telephonic Emergency FIR & Legal First-Responder for Bharat
 
-> Built for the **Great Indian AI Internship Challenge** powered by **Gnani.ai**.  
-> **Team of Two:** Bollareddy Pranoy Raj & Teammate  
-> 📄 **[1-Page Solution Pitch](SOLUTION_PITCH.md)** | **[Investor Pitch Deck (docs/INVESTOR_DECK.md)](docs/INVESTOR_DECK.md)** | **[Download Investor Deck PDF](docs/INVESTOR_DECK.pdf)** | **[Live Demo](https://nyayavaani-mify.onrender.com)**
+> **Builder:** Bollareddy Pranoy Raj  
+> 📄 **[Scaler x Wispr Pitch Deck PDF (docs/BUILD_FOR_BHARAT_PITCH_DECK.pdf)](docs/BUILD_FOR_BHARAT_PITCH_DECK.pdf)** | **[1-Page Solution Pitch](SOLUTION_PITCH.md)** | **[Live Demo](https://nyayavaani-mify.onrender.com)**  
+> 🐳 **Zero-Config Docker Setup:** Run `docker compose up` to start instantly on port `8000` with zero API keys required.
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
 [![Gnani Prisma](https://img.shields.io/badge/ASR-Gnani%20Prisma%20v3.0-blue)](https://gnani.ai)
@@ -72,18 +72,21 @@ NyayaVaani was engineered to excel across the challenge's criteria:
 
 ## 🚀 Quickstart Guide
 
-### 1. Prerequisites
-- Python 3.9+ (tested on macOS and Linux)
-- Node.js (optional, frontend is vanilla HTML5/JS for zero dependencies)
-
-### 2. One-Command Launch
+### 1. One-Command Docker Launch (Recommended)
+NyayaVaani includes a complete Docker Compose setup. It runs out of the box with zero secret keys:
 ```bash
-git clone https://github.com/your-username/nyayavaani.git
+docker compose up
+```
+Open your browser at: **`http://localhost:8000`**
+
+### 2. Local Python Launch (Alternative)
+```bash
+git clone https://github.com/BollareddyPranoyRaj/nyayavaani.git
 cd nyayavaani
 ./run.sh
 ```
 
-### 3. Manual Setup (Alternative)
+*(Or manually:)*
 ```bash
 python3 -m venv venv
 source venv/bin/activate
