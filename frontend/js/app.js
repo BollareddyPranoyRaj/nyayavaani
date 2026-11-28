@@ -20,8 +20,142 @@ function init() {
   }
   
   initWaveform();
+  initMultilingualRotator();
   bindEvents();
   console.log("NyayaVaani events bound successfully.");
+}
+
+// Multilingual Fast-Skipping Citizen Welcome Rotator
+const WELCOME_GREETINGS = [
+  {
+    lang: "English",
+    code: "en",
+    tag: "ENGLISH",
+    headline: "Welcome to NyayaVaani — Speak your emergency complaint in your mother tongue.",
+    subline: "Zero typing, zero legal jargon. Just speak as you would to a neighbor, and let AI protect you under BNS 2023."
+  },
+  {
+    lang: "తెలుగు (Telugu)",
+    code: "te",
+    tag: "TELUGU • తెలుగు",
+    headline: "న్యాయవాణికి స్వాగతం — మీ సమస్యను మీ మాతృభాషలోనే నేరుగా చెప్పండి.",
+    subline: "టైప్ చేయాల్సిన అవసరం లేదు. మీ ప్రాంతీయ భాషలోనే ధైర్యంగా మాట్లాడండి, BNS 2023 చట్ట ప్రకారం తక్షణ న్యాయం పొందండి."
+  },
+  {
+    lang: "हिन्दी (Hindi)",
+    code: "hi",
+    tag: "HINDI • हिन्दी",
+    headline: "न्यायवाणी में आपका स्वागत है — अपनी आपातकालीन शिकायत अपनी मातृभाषा में दर्ज करें।",
+    subline: "बिना किसी कानूनी झंझट या टाइपिंग के, सीधे अपनी बोली में बोलें। BNS 2023 के तहत तुरंत FIR और सहायता पाएं।"
+  },
+  {
+    lang: "मराठी (Marathi)",
+    code: "mr",
+    tag: "MARATHI • मराठी",
+    headline: "न्यायवाणीमध्ये आपले स्वागत आहे — आपली तक्रार आपल्या स्वतःच्या भाषेत थेट सांगा.",
+    subline: "कोणतेही टायपिंग नाही. साध्या सोप्या भाषेत बोला, BNS 2023 अंतर्गत त्वरित कायदेशीर संरक्षण आणि FIR मिळवा."
+  },
+  {
+    lang: "தமிழ் (Tamil)",
+    code: "ta",
+    tag: "TAMIL • தமிழ்",
+    headline: "நியாயவாணிக்கு நல்வரவு — உங்கள் அவசர புகாரை உங்கள் தாய்மொழியிலேயே பேசுங்கள்.",
+    subline: "எழுத்துப் பதிவு தேவையில்லை. உங்கள் இயல்பான மொழியில் பேசுங்கள், BNS 2023 சட்டப்படி உடனடி தீர்வு பெறுங்கள்."
+  },
+  {
+    lang: "ಕನ್ನಡ (Kannada)",
+    code: "kn",
+    tag: "KANNADA • ಕನ್ನಡ",
+    headline: "ನ್ಯಾಯವಾಣಿಗೆ ಸುಸ್ವಾಗತ — ನಿಮ್ಮ ತುರ್ತು ದೂರನ್ನು ನಿಮ್ಮ ಮಾತೃಭಾಷೆಯಲ್ಲೇ ಧ್ವನಿಯ ಮೂಲಕ ತಿಳಿಸಿ.",
+    subline: "ಟೈಪಿಂಗ್ ಅಗತ್ಯವಿಲ್ಲ. ಸಾಮಾನ್ಯ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ, BNS 2023 ರ ಅಡಿಯಲ್ಲಿ ತಕ್ಷಣದ ರಕ್ಷಣೆ ಮತ್ತು FIR ಪಡೆಯಿರಿ."
+  },
+  {
+    lang: "বাংলা (Bengali)",
+    code: "bn",
+    tag: "BENGALI • বাংলা",
+    headline: "ন্যায়বাণীতে আপনাকে স্বাগতম — আপনার অভিযোগ সরাসরি নিজের মাতৃভাষায় জানান।",
+    subline: "কোনো টাইপিং বা জটিলতা ছাড়াই সরাসরি কথা বলুন, এবং BNS 2023 এর আওতায় তাৎক্ষণিক আইনি সুরক্ষা পান।"
+  },
+  {
+    lang: "ગુજરાતી (Gujarati)",
+    code: "gu",
+    tag: "GUJARATI • ગુજરાતી",
+    headline: "ન્યાયવાણીમાં આપનું હાર્દિક સ્વાગત છે — તમારી ફરિયાદ તમારી માતૃભાષામાં મુક્તપણે જણાવો.",
+    subline: "કોઈ જટિલ કાગળકામ નહીં. સહજ રીતે વાત કરો અને BNS 2023 કાયદા હેઠળ તુરંત જ FIR અને સુરક્ષા મેળવો."
+  }
+];
+
+let currentLangIdx = 0;
+let rotatorTimer = null;
+
+function setGreeting(idx, animate = true) {
+  currentLangIdx = (idx + WELCOME_GREETINGS.length) % WELCOME_GREETINGS.length;
+  const item = WELCOME_GREETINGS[currentLangIdx];
+  const headlineEl = document.getElementById('welcomeHeadline');
+  const sublineEl = document.getElementById('welcomeSubline');
+  const langTagEl = document.getElementById('currentLangTag');
+  
+  if (!headlineEl || !sublineEl) return;
+
+  if (animate) {
+    headlineEl.classList.add('fade-out');
+    sublineEl.style.opacity = '0.3';
+    setTimeout(() => {
+      headlineEl.textContent = item.headline;
+      sublineEl.textContent = item.subline;
+      if (langTagEl) langTagEl.textContent = item.tag;
+      
+      headlineEl.classList.remove('fade-out');
+      headlineEl.classList.add('fade-in');
+      sublineEl.style.opacity = '1';
+      setTimeout(() => headlineEl.classList.remove('fade-in'), 250);
+    }, 200);
+  } else {
+    headlineEl.textContent = item.headline;
+    sublineEl.textContent = item.subline;
+    if (langTagEl) langTagEl.textContent = item.tag;
+  }
+
+  // Update mini pill active state
+  document.querySelectorAll('.lang-mini-pill').forEach((pill, i) => {
+    if (i === currentLangIdx) {
+      pill.classList.add('active');
+    } else {
+      pill.classList.remove('active');
+    }
+  });
+}
+
+function nextGreeting() {
+  setGreeting(currentLangIdx + 1, true);
+}
+
+function initMultilingualRotator() {
+  const banner = document.getElementById('welcomeHeroBanner');
+  if (!banner) return;
+
+  // Auto-skip every 1.8 seconds (fast skipping across Indian languages)
+  if (rotatorTimer) clearInterval(rotatorTimer);
+  rotatorTimer = setInterval(nextGreeting, 1800);
+
+  // Click on language pill to immediately select that language and reset interval
+  document.querySelectorAll('.lang-mini-pill').forEach(pill => {
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(pill.getAttribute('data-lang-idx') || '0', 10);
+      setGreeting(idx, true);
+      clearInterval(rotatorTimer);
+      rotatorTimer = setInterval(nextGreeting, 2500); // give 2.5s pause after manual click
+    });
+  });
+
+  // Clicking on banner rotates to next
+  banner.addEventListener('click', (e) => {
+    if (e.target.closest('.lang-mini-pill')) return;
+    nextGreeting();
+    clearInterval(rotatorTimer);
+    rotatorTimer = setInterval(nextGreeting, 1800);
+  });
 }
 
 if (document.readyState === 'loading') {
