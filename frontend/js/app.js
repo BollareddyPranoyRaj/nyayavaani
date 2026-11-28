@@ -517,6 +517,11 @@ function updateDashboard(data) {
   if (btnDownload) btnDownload.href = data.pdf_download_url;
 
   // 5. Update Citizen View UI
+  const awaitingCard = document.getElementById('citizenAwaitingCard');
+  const resultCard = document.getElementById('citizenResultCard');
+  if (awaitingCard) awaitingCard.classList.add('hidden');
+  if (resultCard) resultCard.classList.remove('hidden');
+
   const citizenIncidentTitle = document.getElementById('citizenIncidentTitle');
   const citizenThanaInfo = document.getElementById('citizenThanaInfo');
   const citizenActionTaken = document.getElementById('citizenActionTaken');

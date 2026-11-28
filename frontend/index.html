@@ -121,7 +121,7 @@
             </div>
 
             <div class="citizen-case-cards">
-              <div class="citizen-case-card active" data-preset="case1_digital_arrest" onclick="selectPreset('case1_digital_arrest', true)">
+              <div class="citizen-case-card" data-preset="case1_digital_arrest" onclick="selectPreset('case1_digital_arrest', true)">
                 <div class="case-emoji-icon red-bg">🚨</div>
                 <div class="case-info">
                   <h5>Fake Police / "Digital Arrest" Call</h5>
@@ -152,15 +152,26 @@
         </div>
       </div>
 
-      <!-- Instant Official FIR Result & Police Guidance -->
-      <div class="citizen-result-card" id="citizenResultCard">
+      <!-- Initial Waiting Placeholder (Shown before recording / selection) -->
+      <div class="citizen-awaiting-card" id="citizenAwaitingCard">
+        <div class="awaiting-icon">
+          <i data-lucide="mic"></i>
+        </div>
+        <div class="awaiting-text">
+          <h4>Ready to Record Your Emergency</h4>
+          <p>Tap the microphone button above to speak in your mother tongue, or choose one of the common citizen cases. Your verified FIR dossier and police guidance will appear right here.</p>
+        </div>
+      </div>
+
+      <!-- Instant Official FIR Result & Police Guidance (Hidden by default, reveals dynamically) -->
+      <div class="citizen-result-card hidden" id="citizenResultCard">
         <div class="result-card-header">
           <div class="result-status-group">
             <span class="result-badge-verified">
               <i data-lucide="shield-check"></i> Official Police FIR Ready
             </span>
             <span class="result-badge-jurisdiction" id="citizenThanaInfo">
-              Cyber Crime Police Station • Docket #NV-BNS-2026-AP8921
+              Pending Jurisdictional Route
             </span>
           </div>
           <div class="result-action-group">
@@ -173,11 +184,11 @@
         <div class="result-details-row">
           <div class="result-detail-block">
             <div class="detail-label"><i data-lucide="alert-triangle"></i> Identified Incident</div>
-            <div class="detail-val" id="citizenIncidentTitle">Cyber Impersonation & Digital Arrest Extortion</div>
+            <div class="detail-val" id="citizenIncidentTitle">—</div>
           </div>
           <div class="result-detail-block">
             <div class="detail-label"><i data-lucide="clock"></i> Immediate Action Taken</div>
-            <div class="detail-val green-text" id="citizenActionTaken">Golden Hour Account Freezing Notice Prepared</div>
+            <div class="detail-val green-text" id="citizenActionTaken">—</div>
           </div>
           <div class="result-detail-block">
             <div class="detail-label"><i data-lucide="phone"></i> Complainant Caller ID</div>
@@ -191,7 +202,7 @@
               <i data-lucide="message-square"></i> What You Reported
             </div>
             <p class="dual-box-body" id="citizenSpokenSummary">
-              "Sir please help me! I received a call at 10 AM... they said they were calling from CBI and Mumbai Police. They video called me on Skype and said a parcel with drugs and passports was sent to Taiwan using my Aadhaar card..."
+              Waiting for voice recording or case selection...
             </p>
           </div>
 
@@ -200,7 +211,7 @@
               <i data-lucide="volume-2"></i> Voice Guidance in Your Language
             </div>
             <p class="dual-box-body audio-text" id="citizenAudioQuote">
-              "रमेश जी, बिल्कुल शांत हो जाइए। आपकी शिकायत भारतीय न्याय संहिता के तहत दर्ज कर ली गई है। घबराने की कोई बात नहीं है।"
+              Police guidance will be spoken here in your native language.
             </p>
             <button type="button" class="btn-listen-guidance" onclick="playTTSGuidance()">
               <i data-lucide="play"></i> Listen to Guidance
@@ -278,7 +289,7 @@
           </div>
           
           <div class="preset-cards">
-            <div class="preset-card active" data-preset="case1_digital_arrest" onclick="selectPreset('case1_digital_arrest', true)">
+            <div class="preset-card" data-preset="case1_digital_arrest" onclick="selectPreset('case1_digital_arrest', true)">
               <div class="preset-icon red"><i data-lucide="alert-octagon"></i></div>
               <div class="preset-info">
                 <h4>Case 1: Digital Arrest Scam</h4>
@@ -318,10 +329,10 @@
           </div>
           <div class="tts-audio-controls">
             <button type="button" class="btn-audio-play" id="btnPlayTTS" onclick="playTTSGuidance()"><i data-lucide="play"></i> Play Calming Guidance</button>
-            <span class="voice-tag" id="voicePersonaTag">Voice: Nalini (Hindi Empathy)</span>
+            <span class="voice-tag" id="voicePersonaTag">Voice: Nalini (Regional)</span>
           </div>
           <div class="tts-text-preview" id="ttsPreviewText">
-            "रमेश जी, बिल्कुल शांत हो जाइए। आपकी शिकायत भारतीय न्याय संहिता धारा 308 और 319 के तहत दर्ज कर ली गई है।"
+            Waiting for call analysis...
           </div>
         </div>
       </section>
@@ -334,7 +345,7 @@
             <h2>Evon 30B Legal Intelligence & BNS 2023 Mapping</h2>
           </div>
           <div class="live-status-pill" id="goldenHourBadge">
-            <i data-lucide="clock"></i> GOLDEN HOUR ACTIVE
+            <i data-lucide="clock"></i> PENDING INPUT
           </div>
         </div>
 
@@ -342,13 +353,13 @@
         <div class="stt-display-box">
           <div class="box-subhead">
             <span><i data-lucide="subtitles"></i> PRISMA v3.0 CODE-MIXED TRANSCRIPTION</span>
-            <span class="dialect-badge" id="dialectBadge">hi-IN (Hinglish) • Auto-Detected</span>
+            <span class="dialect-badge" id="dialectBadge">Awaiting Audio Stream</span>
           </div>
           <div class="transcript-content" id="sttTranscript">
-            "सर प्लीज हेल्प करिए! मुझे सुबह 10 बजे एक कॉल आया... वो बोल रहे थे कि वो CBI और Mumbai Police से बात कर रहे हैं। उन्होंने स्काइप पे वीडियो कॉल किया और बोले कि मेरे आधार कार्ड से ताइवान एक पार्सल भेजा गया है..."
+            Waiting for telephonic distress audio stream...
           </div>
           <div class="translation-content" id="sttTranslation">
-            <b>Certified Thana Translation:</b> "Sir please help me! I received a call at 10 AM... they said they were calling from CBI and Mumbai Police. They video called me on Skype and said a parcel with drugs and passports was sent to Taiwan using my Aadhaar card..."
+            <b>Certified Thana Translation:</b> Translation will appear when call is processed.
           </div>
         </div>
 
@@ -359,18 +370,18 @@
               <i data-lucide="file-warning"></i>
               <h3>Incident Classification</h3>
             </div>
-            <div class="crime-val" id="crimeType">Cyber Impersonation & Digital Arrest Extortion</div>
+            <div class="crime-val" id="crimeType">Pending Incident Input</div>
             <div class="stat-row">
               <span class="label">Amount at Stake:</span>
-              <span class="val red-text" id="amountAtStake">₹85,000</span>
+              <span class="val" id="amountAtStake">—</span>
             </div>
             <div class="stat-row">
               <span class="label">Jurisdiction:</span>
-              <span class="val" id="jurisdictionVal">Cyber Crime Police Station</span>
+              <span class="val" id="jurisdictionVal">Pending Incident Analysis</span>
             </div>
             <div class="stat-row">
               <span class="label">Emergency Tier:</span>
-              <span class="val urgent" id="emergencyTier">CRITICAL</span>
+              <span class="val" id="emergencyTier">IDLE</span>
             </div>
           </div>
 
@@ -380,17 +391,8 @@
               <h3>Statutory Sections Cited (BNS 2023 / IT Act)</h3>
             </div>
             <div class="sections-list" id="sectionsList">
-              <div class="section-item">
-                <div class="sec-badge">Section 308(2) BNS 2023</div>
-                <div class="sec-desc"><b>Extortion by Threat of Arrest</b> - Coercing money transfer under fear of criminal detention.</div>
-              </div>
-              <div class="section-item">
-                <div class="sec-badge">Section 319(2) BNS 2023</div>
-                <div class="sec-desc"><b>Cheating by Personation</b> - Posing as law enforcement officers on Skype video call.</div>
-              </div>
-              <div class="section-item">
-                <div class="sec-badge">Section 66D IT Act 2000</div>
-                <div class="sec-desc"><b>Cheating using Computer Resource</b> - Using VoIP and encrypted messaging for fraud.</div>
+              <div class="empty-sections-note">
+                <i data-lucide="scale"></i> Statutory sections will be cited under BNS 2023 once incident is analyzed.
               </div>
             </div>
           </div>
