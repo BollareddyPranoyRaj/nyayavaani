@@ -380,45 +380,6 @@ function initWaveform() {
 }
 
 function bindEvents() {
-  // Preset card clicks (Backend View)
-  document.querySelectorAll('.preset-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      e.preventDefault();
-      const presetKey = card.getAttribute('data-preset');
-      if (card.classList.contains('active')) {
-        deselectPreset();
-      } else {
-        selectPreset(presetKey, true);
-      }
-    });
-  });
-
-  // Preset card clicks (Citizen View)
-  document.querySelectorAll('.citizen-case-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      e.preventDefault();
-      const presetKey = card.getAttribute('data-preset');
-      if (card.classList.contains('active')) {
-        deselectPreset();
-      } else {
-        selectPreset(presetKey, true);
-      }
-    });
-  });
-
-  // Play button inside cards
-  document.querySelectorAll('.btn-play-preset').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      const card = btn.closest('.preset-card');
-      if (card) {
-        const presetKey = card.getAttribute('data-preset');
-        selectPreset(presetKey, true);
-      }
-    });
-  });
-
   // Citizen View Mic Button
   const btnCitizenMic = document.getElementById('btnCitizenMic');
   if (btnCitizenMic) {
@@ -459,6 +420,15 @@ function bindEvents() {
     });
   }
 }
+
+// Toggle Preset Selection (Select if inactive, Deselect if already active)
+window.togglePreset = function(presetKey) {
+  if (activePreset === presetKey) {
+    deselectPreset();
+  } else {
+    selectPreset(presetKey, true);
+  }
+};
 
 // Deselect Preset / Return to Empty Ready State
 window.deselectPreset = function() {
