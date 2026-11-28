@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from backend.config import settings, GENERATED_FIRS_DIR
 from backend.gnani_client import gnani_client, PRESET_CASES
 from backend.evon_reasoning import evon_engine
+from backend.gemini_engine import gemini_engine
 from backend.fir_generator import generate_official_fir_pdf
 from backend.jurisdiction_engine import jurisdiction_router
 from backend.telephony_webhook import telephony_router
@@ -64,6 +65,8 @@ async def health_check():
         "status": "online",
         "project": settings.PROJECT_NAME,
         "version": settings.VERSION,
+        "engine": "Google Gemini 2.5 Flash Multi-Modal Intelligence",
+        "gemini_active": bool(settings.GEMINI_API_KEY),
         "gnani_api_configured": bool(settings.GNANI_API_KEY),
         "prisma_model": settings.PRISMA_MODEL,
         "timbre_model": settings.TIMBRE_MODEL,
@@ -104,8 +107,8 @@ async def process_preset_call(req: PresetProcessRequest):
     transcript_en = case["transcript_en"]
     detected_lang = case["detected_lang"]
     
-    # 2. Evon 30B Legal Reasoning Stage
-    reasoning_result = evon_engine.analyze_incident(
+    # 2. Gemini 2.5 Flash Legal Reasoning Stage (with local Evon fallback)
+    reasoning_result = gemini_engine.analyze_incident(
         transcript=transcript_codemix,
         detected_lang=case["language"]
     )
@@ -245,13 +248,12 @@ async def process_audio_call(
         detected_lang = "te-IN (Telugu)" if selected_lang and "te" in selected_lang else stt_res.get("detected_lang", "hi-IN (Hinglish)")
         lang = "te" if selected_lang and "te" in selected_lang else detect_language(transcript)
     
-    # Run Evon Reasoning on the actual statement with detected language
-    lang = detect_language(transcript)
-    transcript_en = translate_to_certified_english(transcript, lang)
-    reasoning_result = evon_engine.analyze_incident(
+    # Run Gemini 2.5 Flash Legal Reasoning & Certified Translation (with local Evon fallback)
+    reasoning_result = gemini_engine.analyze_incident(
         transcript=transcript,
         detected_lang=lang
     )
+    transcript_en = reasoning_result.get("transcript_en") or translate_to_certified_english(transcript, lang)
     
     # Generate FIR Document
     pdf_path = generate_official_fir_pdf(

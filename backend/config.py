@@ -40,4 +40,8 @@ class Settings(BaseModel):
     EVON_MODEL_NAME: str = "gnani-ai/evon-30b-instruct"
     USE_SIMULATOR_FALLBACK: bool = False if os.getenv("GNANI_API_KEY") else True
 
+    # Google Gemini 2.5 Multi-Modal Brain
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
 settings = Settings()
