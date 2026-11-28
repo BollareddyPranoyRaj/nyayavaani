@@ -101,6 +101,35 @@ function init() {
   console.log("NyayaVaani events bound successfully.");
 }
 
+// View Mode Switching: Citizen View vs Police Thana & AI Backend
+window.switchView = function(mode) {
+  const citizenSection = document.getElementById('citizenViewSection');
+  const backendSection = document.getElementById('backendViewSection');
+  const headerBadges = document.getElementById('backendHeaderBadges');
+  const emergencyPill = document.getElementById('citizenEmergencyPill');
+  const btnCitizen = document.getElementById('btnCitizenView');
+  const btnBackend = document.getElementById('btnBackendView');
+
+  if (mode === 'citizen') {
+    if (citizenSection) citizenSection.classList.remove('hidden');
+    if (backendSection) backendSection.classList.add('hidden');
+    if (headerBadges) headerBadges.classList.add('hidden');
+    if (emergencyPill) emergencyPill.classList.remove('hidden');
+    if (btnCitizen) btnCitizen.classList.add('active');
+    if (btnBackend) btnBackend.classList.remove('active');
+  } else {
+    if (citizenSection) citizenSection.classList.add('hidden');
+    if (backendSection) backendSection.classList.remove('hidden');
+    if (headerBadges) headerBadges.classList.remove('hidden');
+    if (emergencyPill) emergencyPill.classList.add('hidden');
+    if (btnCitizen) btnCitizen.classList.remove('active');
+    if (btnBackend) btnBackend.classList.add('active');
+  }
+  try {
+    if (window.lucide) lucide.createIcons();
+  } catch (e) {}
+};
+
 // Multilingual Fast-Skipping Citizen Welcome Rotator
 const WELCOME_GREETINGS = [
   {
@@ -244,31 +273,57 @@ if (document.readyState === 'loading') {
 // Canvas Waveform Animation
 function initWaveform() {
   const canvas = document.getElementById('waveformCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const canvasCitizen = document.getElementById('waveformCanvasCitizen');
+  if (!canvas && !canvasCitizen) return;
+  
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  const ctxCitizen = canvasCitizen ? canvasCitizen.getContext('2d') : null;
   let phase = 0;
 
   function renderWave() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#38bdf8';
-    ctx.beginPath();
+    if (ctx && canvas) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath();
 
-    const midY = canvas.height / 2;
-    const points = 60;
-    const step = canvas.width / points;
+      const midY = canvas.height / 2;
+      const points = 60;
+      const step = canvas.width / points;
 
-    for (let i = 0; i <= points; i++) {
-      const x = i * step;
-      // Synthesize telephonic noise + voice wave
-      const amp = isRecording ? 18 : 6;
-      const noise = (Math.sin(phase + i * 0.4) + Math.cos(phase * 1.5 + i * 0.2)) * amp;
-      const y = midY + noise * (Math.sin(i / points * Math.PI));
+      for (let i = 0; i <= points; i++) {
+        const x = i * step;
+        const amp = isRecording ? 18 : 6;
+        const noise = (Math.sin(phase + i * 0.4) + Math.cos(phase * 1.5 + i * 0.2)) * amp;
+        const y = midY + noise * (Math.sin(i / points * Math.PI));
 
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
+
+    if (ctxCitizen && canvasCitizen) {
+      ctxCitizen.clearRect(0, 0, canvasCitizen.width, canvasCitizen.height);
+      ctxCitizen.lineWidth = 2;
+      ctxCitizen.strokeStyle = isRecording ? '#DC2626' : '#B45309';
+      ctxCitizen.beginPath();
+
+      const midY2 = canvasCitizen.height / 2;
+      const points2 = 40;
+      const step2 = canvasCitizen.width / points2;
+
+      for (let i = 0; i <= points2; i++) {
+        const x = i * step2;
+        const amp2 = isRecording ? 14 : 4;
+        const noise2 = (Math.sin(phase + i * 0.4) + Math.cos(phase * 1.5 + i * 0.2)) * amp2;
+        const y = midY2 + noise2 * (Math.sin(i / points2 * Math.PI));
+
+        if (i === 0) ctxCitizen.moveTo(x, y);
+        else ctxCitizen.lineTo(x, y);
+      }
+      ctxCitizen.stroke();
+    }
 
     phase += 0.12;
     waveformAnimId = requestAnimationFrame(renderWave);
@@ -277,12 +332,20 @@ function initWaveform() {
 }
 
 function bindEvents() {
-  // Preset card clicks
+  // Preset card clicks (Backend View)
   document.querySelectorAll('.preset-card').forEach(card => {
     card.addEventListener('click', (e) => {
       e.preventDefault();
       const presetKey = card.getAttribute('data-preset');
-      console.log("Preset selected:", presetKey);
+      selectPreset(presetKey, true);
+    });
+  });
+
+  // Preset card clicks (Citizen View)
+  document.querySelectorAll('.citizen-case-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      e.preventDefault();
+      const presetKey = card.getAttribute('data-preset');
       selectPreset(presetKey, true);
     });
   });
@@ -295,13 +358,25 @@ function bindEvents() {
       const card = btn.closest('.preset-card');
       if (card) {
         const presetKey = card.getAttribute('data-preset');
-        console.log("Play button clicked for:", presetKey);
         selectPreset(presetKey, true);
       }
     });
   });
 
-  // Live Mic Recording
+  // Citizen View Mic Button
+  const btnCitizenMic = document.getElementById('btnCitizenMic');
+  if (btnCitizenMic) {
+    btnCitizenMic.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!isRecording) {
+        startMicRecording();
+      } else {
+        stopMicRecording();
+      }
+    });
+  }
+
+  // Live Mic Recording (Backend View)
   const btnRecordMic = document.getElementById('btnRecordMic');
   const btnStopRecord = document.getElementById('btnStopRecord');
 
@@ -332,9 +407,16 @@ function bindEvents() {
 // Preset selection & processing
 window.selectPreset = async function(presetKey, runExecution = true) {
   activePreset = presetKey;
+  
+  // Sync active states across both views
   document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
-  const activeCard = document.querySelector(`[data-preset="${presetKey}"]`);
-  if (activeCard) activeCard.classList.add('active');
+  document.querySelectorAll('.citizen-case-card').forEach(c => c.classList.remove('active'));
+  
+  const activeBackendCard = document.querySelector(`.preset-card[data-preset="${presetKey}"]`);
+  if (activeBackendCard) activeBackendCard.classList.add('active');
+
+  const activeCitizenCard = document.querySelector(`.citizen-case-card[data-preset="${presetKey}"]`);
+  if (activeCitizenCard) activeCitizenCard.classList.add('active');
 
   const statusBanner = document.getElementById('callStatusBanner');
   const statusText = document.getElementById('callStatusText');
@@ -380,7 +462,7 @@ window.selectPreset = async function(presetKey, runExecution = true) {
 function updateDashboard(data) {
   currentComplaintId = data.complaint_id;
 
-  // 1. STT Transcript & Translation
+  // 1. STT Transcript & Translation (Backend)
   const sttTranscript = document.getElementById('sttTranscript');
   const sttTranslation = document.getElementById('sttTranslation');
   const dialectBadge = document.getElementById('dialectBadge');
@@ -389,7 +471,7 @@ function updateDashboard(data) {
   if (sttTranslation) sttTranslation.innerHTML = `<b>Certified Thana Translation:</b> "${data.prisma_stt.transcript_en}"`;
   if (dialectBadge) dialectBadge.innerText = data.call_telemetry.detected_lang;
 
-  // 2. Evon Reasoning
+  // 2. Evon Reasoning (Backend)
   const evon = data.evon_reasoning;
   const crimeType = document.getElementById('crimeType');
   const amountAtStake = document.getElementById('amountAtStake');
@@ -416,7 +498,7 @@ function updateDashboard(data) {
     });
   }
 
-  // 3. Timbre TTS
+  // 3. Timbre TTS (Backend)
   const ttsPreviewText = document.getElementById('ttsPreviewText');
   const voicePersonaTag = document.getElementById('voicePersonaTag');
 
@@ -427,12 +509,45 @@ function updateDashboard(data) {
       : "Voice: Nalini (Hindi Regional)";
   }
 
-  // 4. FIR Download
+  // 4. FIR Download (Backend)
   const complaintCode = document.getElementById('complaintCode');
   const btnDownload = document.getElementById('btnDownloadPDF');
 
   if (complaintCode) complaintCode.innerText = `#${currentComplaintId}`;
   if (btnDownload) btnDownload.href = data.pdf_download_url;
+
+  // 5. Update Citizen View UI
+  const citizenIncidentTitle = document.getElementById('citizenIncidentTitle');
+  const citizenThanaInfo = document.getElementById('citizenThanaInfo');
+  const citizenActionTaken = document.getElementById('citizenActionTaken');
+  const citizenCallerId = document.getElementById('citizenCallerId');
+  const citizenSpokenSummary = document.getElementById('citizenSpokenSummary');
+  const citizenAudioQuote = document.getElementById('citizenAudioQuote');
+  const btnCitizenDownloadPDF = document.getElementById('btnCitizenDownloadPDF');
+
+  if (citizenIncidentTitle) citizenIncidentTitle.innerText = evon.incident_type;
+  if (citizenThanaInfo) {
+    citizenThanaInfo.innerText = `${evon.extracted_facts.jurisdiction_type} • Docket #${currentComplaintId}`;
+  }
+  if (citizenActionTaken) {
+    citizenActionTaken.innerText = evon.emergency_tier === 'CRITICAL' 
+      ? 'Golden Hour Account Freezing Notice Prepared' 
+      : 'Immediate Jurisdictional Police Dispatch Initiated';
+  }
+  if (citizenCallerId) {
+    citizenCallerId.innerText = activePreset.includes('telugu')
+      ? "+91 94401 23456 (Ramayya, Warangal)"
+      : (activePreset.includes('upi') ? "+91 98200 11223 (Rahul Verma)" : "+91 99887 76655 (Ramesh Kumar)");
+  }
+  if (citizenSpokenSummary) {
+    citizenSpokenSummary.innerText = data.prisma_stt.transcript_en || data.prisma_stt.transcript_codemix;
+  }
+  if (citizenAudioQuote) {
+    citizenAudioQuote.innerText = evon.timbre_voice_script;
+  }
+  if (btnCitizenDownloadPDF) {
+    btnCitizenDownloadPDF.href = data.pdf_download_url;
+  }
 
   try {
     if (window.lucide) {
@@ -456,10 +571,25 @@ async function startMicRecording() {
     mediaRecorder.start();
 
     isRecording = true;
-    document.getElementById('btnRecordMic').classList.add('hidden');
-    document.getElementById('btnStopRecord').classList.remove('hidden');
-    document.getElementById('callStatusText').innerText = "Streaming live telephonic audio to Prisma v3.0...";
-    document.getElementById('callStatusBanner').style.color = "#ef4444";
+
+    // Backend controls
+    const btnRecord = document.getElementById('btnRecordMic');
+    const btnStop = document.getElementById('btnStopRecord');
+    if (btnRecord) btnRecord.classList.add('hidden');
+    if (btnStop) btnStop.classList.remove('hidden');
+
+    // Citizen controls
+    const btnCitizenMic = document.getElementById('btnCitizenMic');
+    const citizenRecStatus = document.getElementById('citizenRecStatus');
+    const citizenMicLabel = document.getElementById('citizenMicLabel');
+    if (btnCitizenMic) btnCitizenMic.classList.add('recording');
+    if (citizenRecStatus) citizenRecStatus.classList.remove('hidden');
+    if (citizenMicLabel) citizenMicLabel.innerText = "Listening... Tap to End";
+
+    const callStatusText = document.getElementById('callStatusText');
+    const callStatusBanner = document.getElementById('callStatusBanner');
+    if (callStatusText) callStatusText.innerText = "Streaming live telephonic audio to Prisma v3.0...";
+    if (callStatusBanner) callStatusBanner.style.color = "#ef4444";
   } catch (err) {
     alert("Microphone access denied or unavailable: " + err.message);
   }
@@ -470,10 +600,25 @@ function stopMicRecording() {
     mediaRecorder.stop();
   }
   isRecording = false;
-  document.getElementById('btnRecordMic').classList.remove('hidden');
-  document.getElementById('btnStopRecord').classList.add('hidden');
-  document.getElementById('callStatusText').innerText = "Processing live audio with Gnani Models...";
-  document.getElementById('callStatusBanner').style.color = "#fbbf24";
+
+  // Backend controls
+  const btnRecord = document.getElementById('btnRecordMic');
+  const btnStop = document.getElementById('btnStopRecord');
+  if (btnRecord) btnRecord.classList.remove('hidden');
+  if (btnStop) btnStop.classList.add('hidden');
+
+  // Citizen controls
+  const btnCitizenMic = document.getElementById('btnCitizenMic');
+  const citizenRecStatus = document.getElementById('citizenRecStatus');
+  const citizenMicLabel = document.getElementById('citizenMicLabel');
+  if (btnCitizenMic) btnCitizenMic.classList.remove('recording');
+  if (citizenRecStatus) citizenRecStatus.classList.add('hidden');
+  if (citizenMicLabel) citizenMicLabel.innerText = "Processing Your Voice Complaint...";
+
+  const callStatusText = document.getElementById('callStatusText');
+  const callStatusBanner = document.getElementById('callStatusBanner');
+  if (callStatusText) callStatusText.innerText = "Processing live audio with Gnani Models...";
+  if (callStatusBanner) callStatusBanner.style.color = "#fbbf24";
 }
 
 async function uploadRecordedAudio() {

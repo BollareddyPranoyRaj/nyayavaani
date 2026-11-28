@@ -37,27 +37,46 @@
         </div>
       </div>
 
-      <div class="header-badges">
-        <div class="stat-pill">
-          <i data-lucide="mic"></i>
-          <div>
-            <div class="stat-label">STT ENGINE</div>
-            <div class="stat-val">Gnani Prisma v3.0</div>
+      <div class="nav-right-actions">
+        <!-- Emergency Helpline Pill (Citizen View) -->
+        <div class="citizen-helpline-pill" id="citizenEmergencyPill">
+          <span class="helpline-dot"></span>
+          <span>Emergency: <b>1930</b> (Cyber) • <b>112</b> (Police)</span>
+        </div>
+
+        <!-- Telemetry Badges (Shown only in Backend / Thana Mode) -->
+        <div class="header-badges hidden" id="backendHeaderBadges">
+          <div class="stat-pill">
+            <i data-lucide="mic"></i>
+            <div>
+              <div class="stat-label">STT ENGINE</div>
+              <div class="stat-val">Gnani Prisma v3.0</div>
+            </div>
+          </div>
+          <div class="stat-pill">
+            <i data-lucide="cpu"></i>
+            <div>
+              <div class="stat-label">REASONING LLM</div>
+              <div class="stat-val">Gnani Evon 30B</div>
+            </div>
+          </div>
+          <div class="stat-pill">
+            <i data-lucide="volume-2"></i>
+            <div>
+              <div class="stat-label">NEURAL TTS</div>
+              <div class="stat-val">Gnani Timbre v3.0</div>
+            </div>
           </div>
         </div>
-        <div class="stat-pill">
-          <i data-lucide="cpu"></i>
-          <div>
-            <div class="stat-label">REASONING LLM</div>
-            <div class="stat-val">Gnani Evon 30B</div>
-          </div>
-        </div>
-        <div class="stat-pill">
-          <i data-lucide="volume-2"></i>
-          <div>
-            <div class="stat-label">NEURAL TTS</div>
-            <div class="stat-val">Gnani Timbre v3.0</div>
-          </div>
+
+        <!-- View Mode Switch Toggle -->
+        <div class="view-mode-toggle">
+          <button type="button" class="view-toggle-btn active" id="btnCitizenView" onclick="switchView('citizen')">
+            <i data-lucide="user"></i> <span>Citizen View</span>
+          </button>
+          <button type="button" class="view-toggle-btn" id="btnBackendView" onclick="switchView('backend')">
+            <i data-lucide="shield"></i> <span>Thana & AI Backend</span>
+          </button>
         </div>
       </div>
     </header>
@@ -99,8 +118,148 @@
       </div>
     </section>
 
-    <!-- Main Grid -->
-    <main class="main-dashboard">
+    <!-- ================================================================= -->
+    <!-- 1. CITIZEN VIEW SECTION (Super Clean, Simple, Empathetic)          -->
+    <!-- ================================================================= -->
+    <section class="citizen-view-container" id="citizenViewSection">
+      <!-- Top Hero Action Card -->
+      <div class="citizen-hero-card">
+        <div class="citizen-hero-grid">
+          <!-- Left: Big Mic Button -->
+          <div class="citizen-mic-side">
+            <div class="citizen-mic-badge">
+              <span class="live-pulse-dot"></span> DIRECT CITIZEN VOICE COMPLAINT
+            </div>
+            <h3 class="citizen-mic-heading">Speak your issue directly</h3>
+            <p class="citizen-mic-subtext">
+              No forms, no complicated police jargon. Just tap the microphone and speak freely in your mother tongue.
+            </p>
+
+            <div class="citizen-mic-action-box">
+              <button type="button" class="btn-citizen-mic" id="btnCitizenMic">
+                <i data-lucide="mic" id="citizenMicIcon"></i>
+                <span id="citizenMicLabel">Tap & Speak (माइक दबाएं)</span>
+              </button>
+              <div class="citizen-recording-status hidden" id="citizenRecStatus">
+                <span class="rec-dot"></span> Listening... Speak freely in Telugu, Hindi, or any language
+              </div>
+            </div>
+            
+            <div class="citizen-audio-waveform-mini">
+              <canvas id="waveformCanvasCitizen" width="340" height="40"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: 3 Simple Everyday Cases -->
+          <div class="citizen-cases-side">
+            <div class="citizen-cases-header">
+              <i data-lucide="list-checks"></i>
+              <h4>Or tap what happened to you:</h4>
+            </div>
+
+            <div class="citizen-case-cards">
+              <div class="citizen-case-card active" data-preset="case1_digital_arrest" onclick="selectPreset('case1_digital_arrest', true)">
+                <div class="case-emoji-icon red-bg">🚨</div>
+                <div class="case-info">
+                  <h5>Fake Police / "Digital Arrest" Call</h5>
+                  <p>Someone called on Skype/WhatsApp claiming to be CBI or Police demanding money.</p>
+                </div>
+                <span class="case-select-indicator"><i data-lucide="check"></i></span>
+              </div>
+
+              <div class="citizen-case-card" data-preset="case3_upi_phishing" onclick="selectPreset('case3_upi_phishing', true)">
+                <div class="case-emoji-icon blue-bg">💳</div>
+                <div class="case-info">
+                  <h5>Bank / UPI Money Stolen</h5>
+                  <p>Money deducted via fraudulent link, fake call, or OTP phishing.</p>
+                </div>
+                <span class="case-select-indicator"><i data-lucide="check"></i></span>
+              </div>
+
+              <div class="citizen-case-card" data-preset="case2_telugu_land_extortion" onclick="selectPreset('case2_telugu_land_extortion', true)">
+                <div class="case-emoji-icon orange-bg">🌾</div>
+                <div class="case-info">
+                  <h5>Land Threat & Harassment</h5>
+                  <p>Threatened over farmland, property, or unlawful physical coercion.</p>
+                </div>
+                <span class="case-select-indicator"><i data-lucide="check"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instant Official FIR Result & Police Guidance -->
+      <div class="citizen-result-card" id="citizenResultCard">
+        <div class="result-card-header">
+          <div class="result-status-group">
+            <span class="result-badge-verified">
+              <i data-lucide="shield-check"></i> Official Police FIR Ready
+            </span>
+            <span class="result-badge-jurisdiction" id="citizenThanaInfo">
+              Cyber Crime Police Station • Docket #NV-BNS-2026-AP8921
+            </span>
+          </div>
+          <div class="result-action-group">
+            <a href="#" id="btnCitizenDownloadPDF" class="btn-citizen-download" target="_blank">
+              <i data-lucide="download"></i> Download Official Police FIR (PDF)
+            </a>
+          </div>
+        </div>
+
+        <div class="result-details-row">
+          <div class="result-detail-block">
+            <div class="detail-label"><i data-lucide="alert-triangle"></i> Identified Incident</div>
+            <div class="detail-val" id="citizenIncidentTitle">Cyber Impersonation & Digital Arrest Extortion</div>
+          </div>
+          <div class="result-detail-block">
+            <div class="detail-label"><i data-lucide="clock"></i> Immediate Action Taken</div>
+            <div class="detail-val green-text" id="citizenActionTaken">Golden Hour Account Freezing Notice Prepared</div>
+          </div>
+          <div class="result-detail-block">
+            <div class="detail-label"><i data-lucide="phone"></i> Complainant Caller ID</div>
+            <div class="detail-val" id="citizenCallerId">+91 99887 76655 (Telephonic Verified)</div>
+          </div>
+        </div>
+
+        <div class="citizen-dual-summary">
+          <div class="dual-box">
+            <div class="dual-box-header">
+              <i data-lucide="message-square"></i> What You Reported
+            </div>
+            <p class="dual-box-body" id="citizenSpokenSummary">
+              "Sir please help me! I received a call at 10 AM... they said they were calling from CBI and Mumbai Police. They video called me on Skype and said a parcel with drugs and passports was sent to Taiwan using my Aadhaar card..."
+            </p>
+          </div>
+
+          <div class="dual-box audio-tint">
+            <div class="dual-box-header">
+              <i data-lucide="volume-2"></i> Voice Guidance in Your Language
+            </div>
+            <p class="dual-box-body audio-text" id="citizenAudioQuote">
+              "रमेश जी, बिल्कुल शांत हो जाइए। आपकी शिकायत भारतीय न्याय संहिता के तहत दर्ज कर ली गई है। घबराने की कोई बात नहीं है।"
+            </p>
+            <button type="button" class="btn-listen-guidance" onclick="playTTSGuidance()">
+              <i data-lucide="play"></i> Listen to Guidance
+            </button>
+          </div>
+        </div>
+
+        <div class="citizen-bottom-switch-link">
+          <span>Formatted under Bharatiya Nagarik Suraksha Sanhita (BNSS 2023 Form 154).</span>
+          <button type="button" class="btn-inline-switch" onclick="switchView('backend')">
+            Inspect AI Legal Sections & Telemetry (For Police / Legal Review) <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 2. POLICE THANA & AI BACKEND VIEW (For Us, Officers, Hackathon Judges) -->
+    <!-- ================================================================= -->
+    <div id="backendViewSection" class="hidden">
+      <!-- Main Grid -->
+      <main class="main-dashboard">
       <!-- Left Column: Telephony Simulator & Call Control -->
       <section class="panel left-panel">
         <div class="panel-header">
