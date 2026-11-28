@@ -1,5 +1,81 @@
 // NyayaVaani Frontend Interactive Engine
 
+// =========================================================================
+// FULL-SCREEN MULTILINGUAL PRELOADER (GREETINGS REVEAL BEFORE OPENING)
+// =========================================================================
+(function initGreetingsPreloader() {
+  const greetings = [
+    'Hello',
+    'నమస్కారం',       // Telugu
+    'नमस्ते',          // Hindi
+    'नमस्कार',         // Marathi
+    'வணக்கம்',         // Tamil
+    'ನಮಸ್ಕಾರ',        // Kannada
+    'নমস্কার',         // Bengali
+    'નમસ્તે',          // Gujarati
+    'ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ',    // Punjabi
+    'Hola',
+    'Bonjour',
+    'న్యాయవాణి • NyayaVaani'
+  ];
+
+  let index = 0;
+  let intervalId = null;
+  let isHiding = false;
+
+  function dismissPreloader() {
+    if (isHiding) return;
+    isHiding = true;
+    if (intervalId) clearInterval(intervalId);
+    
+    const container = document.getElementById('greetingsContainer');
+    if (!container) return;
+
+    container.classList.add('hide');
+    container.addEventListener('animationend', () => {
+      container.classList.add('hidden');
+      document.body.style.overflow = '';
+    }, { once: true });
+  }
+
+  function startSequence() {
+    const textEl = document.getElementById('greetings-text');
+    const container = document.getElementById('greetingsContainer');
+    if (!textEl || !container) return;
+
+    document.body.style.overflow = 'hidden';
+
+    // Click anywhere on preloader screen to skip immediately
+    container.addEventListener('click', dismissPreloader);
+
+    function changeGreeting() {
+      textEl.style.opacity = '0';
+      textEl.style.transform = 'translateY(4px)';
+      setTimeout(() => {
+        textEl.textContent = greetings[index];
+        textEl.style.opacity = '1';
+        textEl.style.transform = 'translateY(0)';
+        index = (index + 1) % greetings.length;
+      }, 110);
+    }
+
+    changeGreeting();
+    // Rapid cycling: fast skipped every 220ms
+    intervalId = setInterval(changeGreeting, 220);
+
+    // After cycling through greetings (~2.5s total), slide up smoothly
+    setTimeout(() => {
+      dismissPreloader();
+    }, 2500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startSequence);
+  } else {
+    startSequence();
+  }
+})();
+
 let isRecording = false;
 let mediaRecorder = null;
 let recordedAudioChunks = [];
