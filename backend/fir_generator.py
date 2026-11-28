@@ -7,7 +7,63 @@ from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from backend.config import GENERATED_FIRS_DIR
+
+# --- Font Registration for Multilingual Vernacular Scripts (Telugu, Hindi, etc.) ---
+FONTS_DIR = Path(__file__).resolve().parent / "fonts"
+TELUGU_FONT = "Helvetica"
+DEVANAGARI_FONT = "Helvetica"
+
+def init_vernacular_fonts():
+    global TELUGU_FONT, DEVANAGARI_FONT
+    # Register Noto Sans Telugu
+    telugu_path = FONTS_DIR / "NotoSansTelugu-Regular.ttf"
+    if telugu_path.exists():
+        try:
+            pdfmetrics.registerFont(TTFont("NotoSansTelugu", str(telugu_path)))
+            TELUGU_FONT = "NotoSansTelugu"
+        except Exception:
+            pass
+    elif os.path.exists("/System/Library/Fonts/Supplemental/Telugu MN.ttc"):
+        try:
+            pdfmetrics.registerFont(TTFont("NotoSansTelugu", "/System/Library/Fonts/Supplemental/Telugu MN.ttc", subfontIndex=0))
+            TELUGU_FONT = "NotoSansTelugu"
+        except Exception:
+            pass
+
+    # Register Noto Sans Devanagari (Hindi / Marathi)
+    deva_path = FONTS_DIR / "NotoSansDevanagari-Regular.ttf"
+    if deva_path.exists():
+        try:
+            pdfmetrics.registerFont(TTFont("NotoSansDevanagari", str(deva_path)))
+            DEVANAGARI_FONT = "NotoSansDevanagari"
+        except Exception:
+            pass
+
+init_vernacular_fonts()
+
+def get_script_font(text: str) -> str:
+    """Return appropriate font name to avoid missing glyph square boxes for Indian scripts."""
+    if not text:
+        return "Helvetica"
+    for ch in text:
+        code = ord(ch)
+        if 0x0C00 <= code <= 0x0C7F:
+            return TELUGU_FONT
+        elif 0x0900 <= code <= 0x097F:
+            return DEVANAGARI_FONT
+    return "Helvetica"
+
+def format_indic_text(text: str) -> str:
+    """Safely format Indic text with appropriate font tag if needed."""
+    if not text:
+        return ""
+    font = get_script_font(text)
+    if font != "Helvetica":
+        return f'<font name="{font}">{text}</font>'
+    return text
 
 def generate_official_fir_pdf(
     complaint_id: str,
@@ -219,10 +275,11 @@ def generate_official_fir_pdf(
     elements.append(t5)
 
     # Item 6: Complainant / Informant
+    disp_name = format_indic_text(complainant_name)
     row6 = [
         [
             Paragraph("<b>6. Complainant / Informant:</b>", item_label_style),
-            Paragraph(f"<b>(a) Name:</b> {complainant_name}<br/>"
+            Paragraph(f"<b>(a) Name:</b> {disp_name}<br/>"
                       f"<b>(b) Father's / Husband's Name:</b> On Telephonic Record<br/>"
                       f"<b>(c) Nationality:</b> Indian &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>(d) Verification Status:</b> Telephonically Carrier Verified<br/>"
                       f"<b>(e) Contact Mobile No:</b> <b>{phone_number}</b><br/>"
@@ -280,14 +337,28 @@ def generate_official_fir_pdf(
     elements.append(Paragraph("<b>12. First Information Contents (Certified Telephonic Deposition):</b>", item_label_style))
     elements.append(Spacer(1, 2))
 
+    vernacular_font = get_script_font(transcript_original)
+    vernacular_narrative_style = ParagraphStyle(
+        'VernacularNarrative',
+        parent=styles['Normal'],
+        fontSize=8.5,
+        leading=12,
+        fontName=vernacular_font,
+        textColor=colors.HexColor('#1a202c')
+    )
+
     statement_table_data = [
         [
-            Paragraph("<b>(A) Original Spoken Audio Statement (Vernacular):</b><br/>"
-                      f"<i>\"{transcript_original}\"</i>", narrative_style)
+            Paragraph("<b>(A) Original Spoken Audio Statement (Vernacular):</b>", narrative_style)
         ],
         [
-            Paragraph("<b>(B) Certified Legal English Translation for Police Record:</b><br/>"
-                      f"\"{transcript_en}\"", narrative_style)
+            Paragraph(f"\"{transcript_original}\"", vernacular_narrative_style)
+        ],
+        [
+            Paragraph("<b>(B) Certified Legal English Translation for Police Record:</b>", narrative_style)
+        ],
+        [
+            Paragraph(f"\"{transcript_en}\"", narrative_style)
         ]
     ]
     st_table = Table(statement_table_data, colWidths=[540])
