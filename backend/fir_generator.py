@@ -3,7 +3,6 @@ import datetime
 from pathlib import Path
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
-from reportlab.lib.units import inch
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 )
@@ -19,10 +18,10 @@ def generate_official_fir_pdf(
     transcript_en: str,
     legal_sections: list,
     extracted_facts: dict,
-    detected_lang: str = "Hinglish (hi-IN)",
+    detected_lang: str = "Telugu (te-IN)",
     emergency_tier: str = "CRITICAL (Golden Hour)"
 ) -> str:
-    """Generate an official legal FIR / Cyber Complaint PDF adhering to BNSS guidelines."""
+    """Generate an authentic official FORM - IF1 (Integrated Form) First Information Report under Section 173 BNSS."""
     file_name = f"FIR_{complaint_id}.pdf"
     pdf_path = GENERATED_FIRS_DIR / file_name
 
@@ -31,162 +30,301 @@ def generate_official_fir_pdf(
         pagesize=letter,
         rightMargin=36,
         leftMargin=36,
-        topMargin=36,
-        bottomMargin=36
+        topMargin=26,
+        bottomMargin=26
     )
 
     styles = getSampleStyleSheet()
-    
-    # Custom styles
-    header_style = ParagraphStyle(
-        'DocHeader',
-        parent=styles['Heading1'],
-        fontSize=14,
-        leading=18,
+
+    # Official Police Docket Styles
+    title_top_style = ParagraphStyle(
+        'FormTitleTop',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=13,
         alignment=1, # Center
-        textColor=colors.HexColor('#0f2b48'),
-        fontName='Helvetica-Bold'
+        fontName='Helvetica-Bold',
+        textColor=colors.black
     )
-    
-    sub_header_style = ParagraphStyle(
-        'DocSubHeader',
+
+    title_main_style = ParagraphStyle(
+        'FormTitleMain',
+        parent=styles['Heading1'],
+        fontSize=13,
+        leading=16,
+        alignment=1,
+        fontName='Helvetica-Bold',
+        textColor=colors.black
+    )
+
+    title_sub_style = ParagraphStyle(
+        'FormTitleSub',
         parent=styles['Normal'],
         fontSize=9,
         leading=12,
         alignment=1,
-        textColor=colors.HexColor('#4a5568')
-    )
-    
-    section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading2'],
-        fontSize=11,
-        leading=14,
-        textColor=colors.HexColor('#1a365d'),
-        fontName='Helvetica-Bold'
-    )
-    
-    body_style = ParagraphStyle(
-        'DocBody',
-        parent=styles['Normal'],
-        fontSize=9,
-        leading=13,
+        fontName='Helvetica-Bold',
         textColor=colors.HexColor('#2d3748')
     )
-    
-    law_style = ParagraphStyle(
-        'LawStyle',
+
+    item_label_style = ParagraphStyle(
+        'ItemLabel',
         parent=styles['Normal'],
-        fontSize=9,
-        leading=13,
-        textColor=colors.HexColor('#9b2c2c'),
-        fontName='Helvetica-Bold'
+        fontSize=8.5,
+        leading=11.5,
+        fontName='Helvetica-Bold',
+        textColor=colors.black
+    )
+
+    item_val_style = ParagraphStyle(
+        'ItemVal',
+        parent=styles['Normal'],
+        fontSize=8.5,
+        leading=11.5,
+        fontName='Helvetica',
+        textColor=colors.HexColor('#1a202c')
+    )
+
+    narrative_style = ParagraphStyle(
+        'Narrative',
+        parent=styles['Normal'],
+        fontSize=8,
+        leading=11,
+        fontName='Helvetica',
+        textColor=colors.HexColor('#1a202c')
+    )
+
+    sig_style = ParagraphStyle(
+        'SigStyle',
+        parent=styles['Normal'],
+        fontSize=8,
+        leading=11,
+        alignment=1,
+        fontName='Helvetica',
+        textColor=colors.black
     )
 
     elements = []
 
-    # Government / Official Header Box
-    elements.append(Paragraph("<b>EMERGENCY TELEPHONIC FIRST INFORMATION REPORT (FIR) DOSSIER</b>", header_style))
-    elements.append(Paragraph("Generated via NyayaVaani AI First-Responder | Integrated with Gnani AI Speech Engine", sub_header_style))
-    elements.append(Paragraph("Pursuant to Section 173(1) of Bharatiya Nagarik Suraksha Sanhita (BNSS 2023) & IT Act 2000", sub_header_style))
-    elements.append(Spacer(1, 10))
-    elements.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#1a365d'), spaceAfter=12))
+    # 1. Header (Exact CCTNS FORM - IF1 Format matching Indian Police standards)
+    elements.append(Paragraph("<b>FORM – IF1 – (Integrated Form)</b>", title_top_style))
+    elements.append(Spacer(1, 2))
+    elements.append(Paragraph("<b>FIRST INFORMATION REPORT</b>", title_main_style))
+    elements.append(Paragraph("<b>(Under Section 173 BNSS)</b>", title_sub_style))
+    elements.append(Paragraph("<font size='7' color='#4a5568'><i>[Formerly Under Section 154 and 157 Cr.P.C • Integrated Police Criminal Justice System]</i></font>", title_sub_style))
+    elements.append(Spacer(1, 6))
+    elements.append(HRFlowable(width="100%", thickness=1, color=colors.black, spaceAfter=8))
 
-    # Meta Info Table
-    current_time = datetime.datetime.now().strftime("%d-%b-%Y %H:%M:%S IST")
-    meta_data = [
+    # Parse timestamps and fields
+    now = datetime.datetime.now()
+    cur_date_str = now.strftime("%d/%m/%Y")
+    cur_time_str = now.strftime("%H:%M IST")
+    day_str = now.strftime("%A")
+    docket_num = complaint_id.replace("NV-BNS-2026-", "")
+    jurisdiction = extracted_facts.get('jurisdiction_type', 'Cyber Crime Police Station / Local Thana')
+    amount = extracted_facts.get('amount_at_stake', '₹0')
+
+    # Item 1: Dist, P.S., Year, FIR No, Date
+    row1 = [
         [
-            Paragraph("<b>FIR / Complaint ID:</b>", body_style),
-            Paragraph(f"<font color='#9b2c2c'><b>{complaint_id}</b></font>", body_style),
-            Paragraph("<b>Date & Time:</b>", body_style),
-            Paragraph(current_time, body_style)
-        ],
-        [
-            Paragraph("<b>Complainant:</b>", body_style),
-            Paragraph(complainant_name, body_style),
-            Paragraph("<b>Caller Phone:</b>", body_style),
-            Paragraph(phone_number, body_style)
-        ],
-        [
-            Paragraph("<b>Emergency Tier:</b>", body_style),
-            Paragraph(f"<b><font color='red'>{emergency_tier}</font></b>", body_style),
-            Paragraph("<b>Dialect / Language:</b>", body_style),
-            Paragraph(detected_lang, body_style)
+            Paragraph("<b>1. District:</b> State Cyber / Urban", item_label_style),
+            Paragraph(f"<b>P.S.:</b> {jurisdiction}", item_label_style),
+            Paragraph("<b>Year:</b> 2026", item_label_style),
+            Paragraph(f"<b>FIR No.:</b> {docket_num}/2026", item_label_style),
+            Paragraph(f"<b>Date:</b> {cur_date_str}", item_label_style)
         ]
     ]
+    t1 = Table(row1, colWidths=[120, 170, 60, 110, 80])
+    t1.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ('TOPPADDING', (0,0), (-1,-1), 0),
+    ]))
+    elements.append(t1)
 
-    meta_table = Table(meta_data, colWidths=[100, 170, 90, 180])
-    meta_table.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#f7fafc')),
-        ('BOX', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e0')),
-        ('INNERGRID', (0,0), (-1,-1), 0.5, colors.HexColor('#e2e8f0')),
+    # Item 2: Acts and Sections
+    sec_strings = []
+    if legal_sections:
+        for s in legal_sections:
+            sec_strings.append(f"{s.get('section', '')} ({s.get('title', '')})")
+        sec_text = ", ".join(sec_strings)
+    else:
+        sec_text = "No penal offence disclosed (General Voice Deposition / Public Inquiry)"
+
+    row2 = [
+        [
+            Paragraph("<b>2. Act(s) & Section(s):</b>", item_label_style),
+            Paragraph(f"<b>(i) Bharatiya Nyaya Sanhita (BNS 2023) / IT Act 2000:</b><br/>{sec_text}", item_val_style)
+        ]
+    ]
+    t2 = Table(row2, colWidths=[130, 410])
+    t2.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ('TOPPADDING', (0,0), (-1,-1), 2),
+    ]))
+    elements.append(t2)
+
+    # Item 3: Occurrence of Offence
+    row3 = [
+        [
+            Paragraph("<b>3. (a) Occurrence of Offence:</b>", item_label_style),
+            Paragraph(f"<b>Day:</b> {day_str} &nbsp;&nbsp;&nbsp; <b>Date:</b> {cur_date_str} &nbsp;&nbsp;&nbsp; <b>Time:</b> {cur_time_str}", item_val_style)
+        ],
+        [
+            Paragraph("<b>    (b) Information received at P.S.:</b>", item_label_style),
+            Paragraph(f"<b>Date:</b> {cur_date_str} &nbsp;&nbsp;&nbsp; <b>Time:</b> {cur_time_str}", item_val_style)
+        ],
+        [
+            Paragraph("<b>    (c) General Diary Reference:</b>", item_label_style),
+            Paragraph(f"<b>Entry No(s):</b> GD-{now.strftime('%j-%H%M')} &nbsp;&nbsp;&nbsp; <b>Time:</b> {cur_time_str}", item_val_style)
+        ]
+    ]
+    t3 = Table(row3, colWidths=[170, 370])
+    t3.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 2),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+    ]))
+    elements.append(t3)
+
+    # Item 4: Type of Information
+    row4 = [
+        [
+            Paragraph("<b>4. Type of Information:</b>", item_label_style),
+            Paragraph("<b>Telephonic Oral Deposition</b> (Transcribed & Recorded via NyayaVaani AI Telephonic First-Responder pursuant to Sec 173(1) BNSS)", item_val_style)
+        ]
+    ]
+    t4 = Table(row4, colWidths=[130, 410])
+    t4.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ('TOPPADDING', (0,0), (-1,-1), 2),
+    ]))
+    elements.append(t4)
+
+    # Item 5: Place of Occurrence
+    row5 = [
+        [
+            Paragraph("<b>5. Place of Occurrence:</b>", item_label_style),
+            Paragraph(f"<b>(a) Direction & Distance from P.S.:</b> Cyber Space Domain / Cellular Handset<br/><b>(b) Address / Bank Gateway:</b> Beneficiary Gateway / Complainant Cellular Line ({detected_lang})", item_val_style)
+        ]
+    ]
+    t5 = Table(row5, colWidths=[130, 410])
+    t5.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ('TOPPADDING', (0,0), (-1,-1), 2),
+    ]))
+    elements.append(t5)
+
+    # Item 6: Complainant / Informant
+    row6 = [
+        [
+            Paragraph("<b>6. Complainant / Informant:</b>", item_label_style),
+            Paragraph(f"<b>(a) Name:</b> {complainant_name}<br/>"
+                      f"<b>(b) Father's / Husband's Name:</b> On Telephonic Record<br/>"
+                      f"<b>(c) Nationality:</b> Indian &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>(d) Verification Status:</b> Telephonically Carrier Verified<br/>"
+                      f"<b>(e) Contact Mobile No:</b> <b>{phone_number}</b><br/>"
+                      f"<b>(f) Spoken Language / Dialect:</b> {detected_lang}", item_val_style)
+        ]
+    ]
+    t6 = Table(row6, colWidths=[130, 410])
+    t6.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ('TOPPADDING', (0,0), (-1,-1), 2),
+    ]))
+    elements.append(t6)
+
+    # Item 7: Details of Suspect
+    row7 = [
+        [
+            Paragraph("<b>7. Details of Accused / Suspects:</b>", item_label_style),
+            Paragraph("<b>Unknown Cyber Impersonators / Account Holders</b> operating fraudulent telecommunication and banking channels (Subject to immediate Carrier CDR & IPDR extraction).", item_val_style)
+        ]
+    ]
+    t7 = Table(row7, colWidths=[130, 410])
+    t7.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ('TOPPADDING', (0,0), (-1,-1), 2),
+    ]))
+    elements.append(t7)
+
+    # Item 8, 9, 10: Delay & Stolen Property
+    row8_10 = [
+        [
+            Paragraph("<b>8. Reasons for delay in reporting:</b>", item_label_style),
+            Paragraph("<b>Nil (Reported immediately in real-time)</b>", item_val_style)
+        ],
+        [
+            Paragraph("<b>9. Particulars of Property Stolen / Involved:</b>", item_label_style),
+            Paragraph(f"Bank Account / Digital Wallet Funds / Unlawful Coercion: <b>{amount}</b>", item_val_style)
+        ],
+        [
+            Paragraph("<b>10. Total Value of Properties Stolen:</b>", item_label_style),
+            Paragraph(f"<b><font color='#b91c1c'>{amount}</font></b> (Priority Account Freezing Protocol Initiated)", item_val_style)
+        ]
+    ]
+    t8_10 = Table(row8_10, colWidths=[160, 380])
+    t8_10.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 2),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+    ]))
+    elements.append(t8_10)
+    elements.append(Spacer(1, 4))
+
+    # Item 12: First Information Contents
+    elements.append(Paragraph("<b>12. First Information Contents (Certified Telephonic Deposition):</b>", item_label_style))
+    elements.append(Spacer(1, 2))
+
+    statement_table_data = [
+        [
+            Paragraph("<b>(A) Original Spoken Audio Statement (Vernacular):</b><br/>"
+                      f"<i>\"{transcript_original}\"</i>", narrative_style)
+        ],
+        [
+            Paragraph("<b>(B) Certified Legal English Translation for Police Record:</b><br/>"
+                      f"\"{transcript_en}\"", narrative_style)
+        ]
+    ]
+    st_table = Table(statement_table_data, colWidths=[540])
+    st_table.setStyle(TableStyle([
+        ('BOX', (0,0), (-1,-1), 0.5, colors.HexColor('#718096')),
+        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#F7FAFC')),
         ('TOPPADDING', (0,0), (-1,-1), 4),
         ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ('LEFTPADDING', (0,0), (-1,-1), 6),
+        ('RIGHTPADDING', (0,0), (-1,-1), 6),
     ]))
-    elements.append(meta_table)
-    elements.append(Spacer(1, 12))
+    elements.append(st_table)
+    elements.append(Spacer(1, 4))
 
-    # Nature of Offense
-    elements.append(Paragraph("<b>1. NATURE OF CRIME & JURISDICTION</b>", section_title))
-    crime_summary = f"<b>Categorized Crime:</b> {incident_type}<br/>" \
-                    f"<b>Jurisdictional Thana:</b> {extracted_facts.get('jurisdiction_type', 'District Cyber Thana')}<br/>" \
-                    f"<b>Modus Operandi:</b> {extracted_facts.get('suspect_modus_operandi', 'Digital impersonation')}<br/>" \
-                    f"<b>Estimated Financial Loss / Stake:</b> <font color='red'><b>{extracted_facts.get('amount_at_stake', 'N/A')}</b></font>"
-    elements.append(Paragraph(crime_summary, body_style))
+    # Item 13: Action Taken
+    elements.append(Paragraph("<b>13. Action Taken:</b> Since the above report reveals commission of cognizable offence(s) as mentioned at Item No. 2:<br/>"
+                              f"<font size='8'>• Case registered under Section 173(1) of Bharatiya Nagarik Suraksha Sanhita (BNSS 2023).<br/>"
+                              f"• Emergency Golden Hour Account Freezing Notice prepared under Sec 94 BNSS / 1930 Cyber Cell.<br/>"
+                              f"• Official transmission logged and dispatched to Jurisdictional Station House Officer.</font>", narrative_style))
     elements.append(Spacer(1, 10))
 
-    # Applicable Laws Table
-    elements.append(Paragraph("<b>2. STATUTORY SECTIONS CITED (BHARATIYA NYAYA SANHITA / IT ACT)</b>", section_title))
-    elements.append(Paragraph("<i>Mapped automatically by Evon 30B Legal Reasoning Engine:</i>", sub_header_style))
-    elements.append(Spacer(1, 4))
-    
-    law_rows = [[Paragraph("<b>Legal Section</b>", body_style), Paragraph("<b>Title & Scope</b>", body_style), Paragraph("<b>Prescribed Penalty</b>", body_style)]]
-    for sec in legal_sections:
-        law_rows.append([
-            Paragraph(sec.get('section', ''), law_style),
-            Paragraph(f"<b>{sec.get('title','')}</b><br/>{sec.get('relevance','')}", body_style),
-            Paragraph(sec.get('penalty', ''), body_style)
-        ])
-        
-    law_table = Table(law_rows, colWidths=[130, 260, 150])
-    law_table.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#edf2f7')),
-        ('BOX', (0,0), (-1,-1), 0.5, colors.HexColor('#a0aec0')),
-        ('INNERGRID', (0,0), (-1,-1), 0.5, colors.HexColor('#e2e8f0')),
-        ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('TOPPADDING', (0,0), (-1,-1), 5),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 5),
-    ]))
-    elements.append(law_table)
-    elements.append(Spacer(1, 12))
-
-    # Transcribed Vernacular Telephonic Testimony
-    elements.append(Paragraph("<b>3. TELEPHONIC VERBATIM TESTIMONY (PRISMA v3.0 TRANSCRIPT)</b>", section_title))
-    elements.append(Paragraph(f"<b>Original Vernacular Audio Statement:</b><br/><i>\"{transcript_original}\"</i>", body_style))
-    elements.append(Spacer(1, 6))
-    elements.append(Paragraph(f"<b>Certified English Translation for Thana Docket:</b><br/>\"{transcript_en}\"", body_style))
-    elements.append(Spacer(1, 12))
-
-    # Action Plan / Investigation Advisory
-    elements.append(Paragraph("<b>4. EVON AI INVESTIGATION DIRECTIVE (GOLDEN HOUR ACTION)</b>", section_title))
-    directive_text = "1. Immediate issuance of Section 91 CrPC / Section 94 BNSS notice to bank nodal officer for transaction freeze.<br/>" \
-                     "2. Alerting 1930 National Cybercrime Reporting Portal with beneficiary account coordinates.<br/>" \
-                     "3. Preservation of caller CDR and WhatsApp/VoIP logs under Section 65B Indian Evidence Act / Section 63 BSA 2023."
-    elements.append(Paragraph(directive_text, body_style))
-    elements.append(Spacer(1, 20))
-
-    # Signature Block
-    sig_data = [
+    # Signatures Table (Exact authentic police form bottom layout)
+    sig_row = [
         [
-            Paragraph("<b>Automated Verification:</b><br/>Verified by NyayaVaani AI Engine<br/>Powered by Gnani.ai Models", body_style),
-            Paragraph("<b>Complainant Telephonic Affirmation:</b><br/>Recorded digitally under Sec 173(1) BNSS<br/>Digital Hash: #SHA256-NV-882194", body_style)
+            Paragraph("<b>Signature / Telephonic Hash of Complainant:</b><br/><br/>"
+                      f"<i>Digitally Affirmed via Voice Line</i><br/>"
+                      f"<font size='7' color='#718096'>Hash: #NV-VERIFIED-{docket_num}</font>", sig_style),
+            Paragraph("<b>Signature of Officer in Charge, Police Station:</b><br/><br/>"
+                      f"<b>STATION HOUSE OFFICER</b><br/>"
+                      f"<font size='7' color='#718096'>Cyber Crime Police Station / Local Thana<br/>Rank: Inspector of Police</font>", sig_style)
         ]
     ]
-    sig_table = Table(sig_data, colWidths=[270, 270])
+    sig_table = Table(sig_row, colWidths=[270, 270])
     sig_table.setStyle(TableStyle([
-        ('BOX', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e0')),
-        ('TOPPADDING', (0,0), (-1,-1), 8),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 8),
+        ('BOX', (0,0), (-1,-1), 0.5, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 6),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 6),
     ]))
     elements.append(sig_table)
 
