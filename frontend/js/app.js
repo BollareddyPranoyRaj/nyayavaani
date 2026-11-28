@@ -884,14 +884,33 @@ window.playTTSGuidance = function() {
     utter.lang = 'en-IN'; // Indian English
   }
 
-  // Match best regional voice available on system
+  // Match best high-fidelity natural voice (Google / Natural / Enhanced)
   const voices = window.speechSynthesis.getVoices();
-  const langPrefix = utter.lang.split('-')[0];
-  const matchingVoice = voices.find(v => v.lang === utter.lang || v.lang.startsWith(langPrefix));
-  if (matchingVoice) utter.voice = matchingVoice;
+  const langPrefix = utter.lang.split('-')[0].toLowerCase();
+  const candidates = voices.filter(v => {
+    const vLang = (v.lang || '').replace('_', '-').toLowerCase();
+    return vLang.startsWith(langPrefix);
+  });
 
-  utter.rate = 0.92; // Empathetic, clear cadence
-  utter.pitch = 1.0;
+  candidates.sort((a, b) => {
+    const score = v => {
+      const name = (v.name || '').toLowerCase();
+      if (name.includes('google') || name.includes('natural')) return 10;
+      if (name.includes('enhanced') || name.includes('premium')) return 8;
+      if (name.includes('geeta') || name.includes('lekha') || name.includes('rishi') || name.includes('tara')) return 6;
+      if (!v.localService) return 5;
+      return 1;
+    };
+    return score(b) - score(a);
+  });
+
+  if (candidates.length > 0) {
+    utter.voice = candidates[0];
+  }
+
+  // Active, crisp, and responsive cadence (no lazy dragging or robotic drone)
+  utter.rate = 1.12;
+  utter.pitch = 1.04;
 
   utter.onstart = () => updateGuidanceBtn(true);
   utter.onend = () => updateGuidanceBtn(false);
@@ -912,4 +931,14 @@ function updateGuidanceBtn(isSpeaking) {
     }
   });
   try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+}
+
+// Pre-warm and cache speech synthesis voices to avoid robotic default fallback
+if (typeof window !== 'undefined' && window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.getVoices();
+    };
+  }
 }
