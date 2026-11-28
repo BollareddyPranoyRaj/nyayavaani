@@ -141,6 +141,13 @@ class EvonLegalReasoner:
         is_casual = any(w in lower_t for w in non_emergency_words) and not has_crime
 
         if is_casual or (len(lower_t.split()) <= 4 and not has_crime):
+            if detected_lang == "en":
+                voice_reply = "Hello! Your voice is loud and clear. If you are experiencing cyber fraud, bank theft, or threats, please describe your issue and NyayaVaani will immediately assist you."
+            elif detected_lang == "te":
+                voice_reply = "నమస్కారం! మీ మాటలు స్పష్టంగా వినిపిస్తున్నాయి. మీకు ఏదైనా సైబర్ మోసం, బ్యాంకు నుండి డబ్బులు పోవడం, లేదా బెదిరింపులు జరిగితే దయచేసి వివరంగా చెప్పండి. న్యాయవాణి మీకు సహాయం చేస్తుంది."
+            else:
+                voice_reply = "नमस्ते! आपकी आवाज़ बिल्कुल साफ़ आ रही है। यदि आपके साथ कोई साइबर फ्रॉड, बैंक से पैसे कटना, या कोई धमकी की घटना हुई है, तो कृपया विस्तार से बताएं। न्यायवाणी तुरंत आपकी सहायता करेगी।"
+
             return {
                 "incident_type": "Voice Test / Non-Emergency Statement",
                 "category": "General Inquiry",
@@ -151,7 +158,7 @@ class EvonLegalReasoner:
                     "jurisdiction_type": "Public Assistance / General Police Helpdesk",
                     "suspect_channel": "Direct Voice Input"
                 },
-                "timbre_voice_script": "नमस्ते! आपकी आवाज़ बिल्कुल साफ़ आ रही है। यदि आपके साथ कोई साइबर फ्रॉड, बैंक से पैसे कटना, या कोई धमकी की घटना हुई है, तो कृपया विस्तार से बताएं। न्यायवाणी तुरंत आपकी सहायता करेगी।",
+                "timbre_voice_script": voice_reply,
                 "advisory_en": "No criminal incident detected in your voice statement. If you are experiencing financial fraud, harassment, or threats, please state the incident details clearly to generate an official FIR.",
                 "advisory_hi": "आपके बयान में किसी अपराध की सूचना नहीं मिली है। यदि कोई समस्या या फ्रॉड हुआ है, तो कृपया बोलकर बताएं।"
             }

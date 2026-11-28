@@ -588,14 +588,33 @@ function updateDashboard(data) {
   const citizenAudioQuote = document.getElementById('citizenAudioQuote');
   const btnCitizenDownloadPDF = document.getElementById('btnCitizenDownloadPDF');
 
+  const citizenResultBadge = document.getElementById('citizenResultBadge');
+  if (citizenResultBadge) {
+    if (evon.emergency_tier && evon.emergency_tier.includes('INFO')) {
+      citizenResultBadge.innerHTML = '<i data-lucide="info"></i> General Voice Query / Non-Emergency';
+      citizenResultBadge.style.background = '#FEF3C7';
+      citizenResultBadge.style.color = '#92400E';
+      citizenResultBadge.style.border = '1px solid #FCD34D';
+    } else {
+      citizenResultBadge.innerHTML = '<i data-lucide="shield-check"></i> Official Police FIR Ready';
+      citizenResultBadge.style.background = '';
+      citizenResultBadge.style.color = '';
+      citizenResultBadge.style.border = '';
+    }
+  }
+
   if (citizenIncidentTitle) citizenIncidentTitle.innerText = evon.incident_type;
   if (citizenThanaInfo) {
     citizenThanaInfo.innerText = `${evon.extracted_facts.jurisdiction_type} • Docket #${currentComplaintId}`;
   }
   if (citizenActionTaken) {
-    citizenActionTaken.innerText = evon.emergency_tier === 'CRITICAL' 
-      ? 'Golden Hour Account Freezing Notice Prepared' 
-      : 'Immediate Jurisdictional Police Dispatch Initiated';
+    if (evon.emergency_tier === 'CRITICAL') {
+      citizenActionTaken.innerText = 'Golden Hour Account Freezing Notice Prepared';
+    } else if (evon.emergency_tier && evon.emergency_tier.includes('INFO')) {
+      citizenActionTaken.innerText = 'Line Verified • Ready for Citizen Statement';
+    } else {
+      citizenActionTaken.innerText = 'Immediate Jurisdictional Police Dispatch Initiated';
+    }
   }
   if (citizenCallerId) {
     if (isLiveCall) {
