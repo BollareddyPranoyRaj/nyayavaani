@@ -91,6 +91,45 @@ let audioContext = null;
 let currentComplaintId = "NV-BNS-2026-AP8921";
 let activePreset = "case1_digital_arrest";
 let waveformAnimId = null;
+let liveClockInterval = null;
+let recordingDurationSeconds = 0;
+let recordingTimerInterval = null;
+
+// Forensic Indian Standard Time (IST) Formatters
+function formatISTTime(date = new Date()) {
+  return date.toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+function formatISTDateTime(date = new Date()) {
+  const options = {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  };
+  return date.toLocaleString('en-IN', options) + ' IST';
+}
+
+function initLiveClock() {
+  const clockText = document.getElementById('liveClockText');
+  if (!clockText) return;
+  function tick() {
+    clockText.innerText = `${formatISTTime()} IST`;
+  }
+  tick();
+  if (liveClockInterval) clearInterval(liveClockInterval);
+  liveClockInterval = setInterval(tick, 1000);
+}
 
 // Ensure initialization runs whether DOM is already ready or loading
 function init() {
@@ -103,6 +142,7 @@ function init() {
     console.warn("Lucide icons warning:", err);
   }
   
+  initLiveClock();
   initWaveform();
   initMultilingualRotator();
   bindEvents();
@@ -535,6 +575,7 @@ function updateDashboard(data) {
   const citizenThanaInfo = document.getElementById('citizenThanaInfo');
   const citizenActionTaken = document.getElementById('citizenActionTaken');
   const citizenCallerId = document.getElementById('citizenCallerId');
+  const citizenReportTimestamp = document.getElementById('citizenReportTimestamp');
   const citizenSpokenSummary = document.getElementById('citizenSpokenSummary');
   const citizenAudioQuote = document.getElementById('citizenAudioQuote');
   const btnCitizenDownloadPDF = document.getElementById('btnCitizenDownloadPDF');
@@ -555,6 +596,13 @@ function updateDashboard(data) {
       citizenCallerId.innerText = activePreset.includes('telugu')
         ? "+91 94401 23456 (Ramayya, Warangal)"
         : (activePreset.includes('upi') ? "+91 98200 11223 (Rahul Verma)" : "+91 99887 76655 (Ramesh Kumar)");
+    }
+  }
+  if (citizenReportTimestamp) {
+    if (data.call_telemetry && data.call_telemetry.timestamp) {
+      citizenReportTimestamp.innerText = data.call_telemetry.timestamp;
+    } else {
+      citizenReportTimestamp.innerText = formatISTDateTime();
     }
   }
   if (citizenSpokenSummary) {
@@ -629,6 +677,24 @@ async function startMicRecording() {
 
     isRecording = true;
 
+    // Start Live Recording Elapsed Duration Timer
+    recordingDurationSeconds = 0;
+    if (recordingTimerInterval) clearInterval(recordingTimerInterval);
+    recordingTimerInterval = setInterval(() => {
+      recordingDurationSeconds++;
+      const m = String(Math.floor(recordingDurationSeconds / 60)).padStart(2, '0');
+      const s = String(recordingDurationSeconds % 60).padStart(2, '0');
+      
+      const citizenRecStatus = document.getElementById('citizenRecStatus');
+      if (citizenRecStatus) {
+        citizenRecStatus.innerHTML = `<span class="rec-dot"></span><span class="rec-text">Recording Live: ${m}:${s} (IST) • Tap to Stop</span>`;
+      }
+      const callDuration = document.getElementById('callDuration');
+      if (callDuration) {
+        callDuration.innerText = `${m}:${s}`;
+      }
+    }, 1000);
+
     // Backend controls
     const btnRecord = document.getElementById('btnRecordMic');
     const btnStop = document.getElementById('btnStopRecord');
@@ -640,7 +706,10 @@ async function startMicRecording() {
     const citizenRecStatus = document.getElementById('citizenRecStatus');
     const citizenMicLabel = document.getElementById('citizenMicLabel');
     if (btnCitizenMic) btnCitizenMic.classList.add('recording');
-    if (citizenRecStatus) citizenRecStatus.classList.remove('hidden');
+    if (citizenRecStatus) {
+      citizenRecStatus.classList.remove('hidden');
+      citizenRecStatus.innerHTML = `<span class="rec-dot"></span><span class="rec-text">Recording Live: 00:00 (IST) • Tap to Stop</span>`;
+    }
     if (citizenMicLabel && !liveCapturedSpeech) citizenMicLabel.innerText = "Listening... Tap to End";
 
     const callStatusText = document.getElementById('callStatusText');
@@ -653,6 +722,11 @@ async function startMicRecording() {
 }
 
 function stopMicRecording() {
+  if (recordingTimerInterval) {
+    clearInterval(recordingTimerInterval);
+    recordingTimerInterval = null;
+  }
+
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
     mediaRecorder.stop();
   }

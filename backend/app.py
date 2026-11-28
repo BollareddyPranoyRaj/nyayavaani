@@ -1,5 +1,6 @@
 import os
 import uuid
+import datetime
 import logging
 from typing import Optional
 from pathlib import Path
@@ -136,7 +137,8 @@ async def process_preset_call(req: PresetProcessRequest):
             "duration": "00:48",
             "telephony_band": "8kHz G.711 / AMR Narrowband",
             "ambient_noise": case["snr_db"],
-            "detected_lang": detected_lang
+            "detected_lang": detected_lang,
+            "timestamp": datetime.datetime.now().strftime("%d %b %Y, %H:%M:%S IST")
         },
         "prisma_stt": {
             "transcript_codemix": transcript_codemix,
@@ -220,7 +222,8 @@ async def process_audio_call(
             "duration": "00:32",
             "telephony_band": "8kHz Live Mobile Stream",
             "ambient_noise": "Adaptive Noise Gate Filtered",
-            "detected_lang": detected_lang
+            "detected_lang": detected_lang,
+            "timestamp": datetime.datetime.now().strftime("%d %b %Y, %H:%M:%S IST")
         },
         "prisma_stt": {
             "transcript_codemix": transcript,

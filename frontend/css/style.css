@@ -1062,6 +1062,31 @@ canvas#waveformCanvas {
   gap: 12px;
 }
 
+.live-clock-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #F5EFE6;
+  color: var(--accent-navy);
+  border: 1px solid var(--border-color);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.live-clock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #047857;
+  box-shadow: 0 0 6px rgba(4, 120, 87, 0.6);
+  animation: blink 1s infinite;
+}
+
 .citizen-helpline-pill {
   display: flex;
   align-items: center;
@@ -1420,7 +1445,7 @@ canvas#waveformCanvas {
 
 .result-details-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
 }
 
@@ -1607,6 +1632,9 @@ canvas#waveformCanvas {
   .main-dashboard {
     grid-template-columns: 1fr;
   }
+  .result-details-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 900px) {
@@ -1698,6 +1726,12 @@ canvas#waveformCanvas {
     gap: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--border-light);
+  }
+
+  .live-clock-pill {
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    white-space: nowrap;
   }
 
   .citizen-helpline-pill {

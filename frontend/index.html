@@ -38,6 +38,12 @@
       </div>
 
       <div class="nav-right-actions">
+        <!-- Live Forensic Network Clock (IST) -->
+        <div class="live-clock-pill" id="liveClockBadge" title="Network Synchronized Indian Standard Time (IST)">
+          <span class="live-clock-dot"></span>
+          <span id="liveClockText">--:--:-- IST</span>
+        </div>
+
         <!-- Emergency Helpline Pill (Citizen View) -->
         <div class="citizen-helpline-pill" id="citizenEmergencyPill">
           <span class="helpline-dot"></span>
@@ -187,12 +193,16 @@
             <div class="detail-val" id="citizenIncidentTitle">—</div>
           </div>
           <div class="result-detail-block">
-            <div class="detail-label"><i data-lucide="clock"></i> Immediate Action Taken</div>
+            <div class="detail-label"><i data-lucide="shield-alert"></i> Immediate Action Taken</div>
             <div class="detail-val green-text" id="citizenActionTaken">—</div>
           </div>
           <div class="result-detail-block">
             <div class="detail-label"><i data-lucide="phone"></i> Complainant Caller ID</div>
             <div class="detail-val" id="citizenCallerId">+91 99887 76655 (Telephonic Verified)</div>
+          </div>
+          <div class="result-detail-block">
+            <div class="detail-label"><i data-lucide="clock"></i> Live Incident Report Time</div>
+            <div class="detail-val" id="citizenReportTimestamp">—</div>
           </div>
         </div>
 
