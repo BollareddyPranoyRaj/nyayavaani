@@ -11,17 +11,16 @@ if (window.location.hostname === '0.0.0.0') {
 (function initGreetingsPreloader() {
   const greetings = [
     'Hello',
-    'నమస్కారం',       // Telugu
     'नमस्ते',          // Hindi
-    'नमस्कार',         // Marathi
+    'నమస్కారం',       // Telugu
     'வணக்கம்',         // Tamil
     'ನಮಸ್ಕಾರ',        // Kannada
+    'नमस्कार',         // Marathi
     'নমস্কার',         // Bengali
     'નમસ્તે',          // Gujarati
     'ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ',    // Punjabi
-    'Hola',
-    'Bonjour',
-    'న్యాయవాణి • NyayaVaani'
+    'നമസ്കാരം',       // Malayalam
+    'न्यायवाणी • NyayaVaani'
   ];
 
   let index = 0;
