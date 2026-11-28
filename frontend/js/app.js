@@ -83,6 +83,8 @@ if (window.location.hostname === '0.0.0.0') {
 
 let isRecording = false;
 let mediaRecorder = null;
+let speechRecognizer = null;
+let liveCapturedSpeech = "";
 let recordedAudioChunks = [];
 let audioContext = null;
 let currentComplaintId = "NV-BNS-2026-AP8921";
@@ -591,6 +593,34 @@ async function startMicRecording() {
     mediaRecorder.onstop = uploadRecordedAudio;
     mediaRecorder.start();
 
+    // Start live speech recognizer in browser to transcribe user's actual words
+    liveCapturedSpeech = "";
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      try {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        speechRecognizer = new SpeechRec();
+        speechRecognizer.continuous = true;
+        speechRecognizer.interimResults = true;
+        speechRecognizer.lang = 'en-IN'; // catches Indian English, Hindi, Telugu phrases
+        speechRecognizer.onresult = (ev) => {
+          let str = "";
+          for (let i = 0; i < ev.results.length; i++) {
+            str += ev.results[i][0].transcript + " ";
+          }
+          liveCapturedSpeech = str.trim();
+          console.log("Real-time spoken words:", liveCapturedSpeech);
+          const citizenMicLabel = document.getElementById('citizenMicLabel');
+          if (citizenMicLabel && liveCapturedSpeech) {
+            citizenMicLabel.innerText = `"${liveCapturedSpeech.slice(-25)}" (Tap to Stop)`;
+          }
+        };
+        speechRecognizer.onerror = (err) => console.log("SpeechRec notice:", err);
+        speechRecognizer.start();
+      } catch (recErr) {
+        console.warn("Speech recognition notice:", recErr);
+      }
+    }
+
     isRecording = true;
 
     // Backend controls
@@ -605,7 +635,7 @@ async function startMicRecording() {
     const citizenMicLabel = document.getElementById('citizenMicLabel');
     if (btnCitizenMic) btnCitizenMic.classList.add('recording');
     if (citizenRecStatus) citizenRecStatus.classList.remove('hidden');
-    if (citizenMicLabel) citizenMicLabel.innerText = "Listening... Tap to End";
+    if (citizenMicLabel && !liveCapturedSpeech) citizenMicLabel.innerText = "Listening... Tap to End";
 
     const callStatusText = document.getElementById('callStatusText');
     const callStatusBanner = document.getElementById('callStatusBanner');
@@ -619,6 +649,9 @@ async function startMicRecording() {
 function stopMicRecording() {
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
     mediaRecorder.stop();
+  }
+  if (speechRecognizer) {
+    try { speechRecognizer.stop(); } catch (e) {}
   }
   isRecording = false;
 
@@ -634,7 +667,7 @@ function stopMicRecording() {
   const citizenMicLabel = document.getElementById('citizenMicLabel');
   if (btnCitizenMic) btnCitizenMic.classList.remove('recording');
   if (citizenRecStatus) citizenRecStatus.classList.add('hidden');
-  if (citizenMicLabel) citizenMicLabel.innerText = "Processing Your Voice Complaint...";
+  if (citizenMicLabel) citizenMicLabel.innerText = "Analyzing Your Statement with AI...";
 
   const callStatusText = document.getElementById('callStatusText');
   const callStatusBanner = document.getElementById('callStatusBanner');
@@ -649,6 +682,11 @@ async function uploadRecordedAudio() {
   formData.append('caller_name', 'Live Citizen Caller');
   formData.append('caller_phone', '+91 99887 76655');
 
+  // Attach the real transcribed speech from the user
+  if (liveCapturedSpeech && liveCapturedSpeech.trim()) {
+    formData.append('spoken_text', liveCapturedSpeech.trim());
+  }
+
   try {
     const response = await fetch('/api/call/process-audio', {
       method: 'POST',
@@ -657,6 +695,8 @@ async function uploadRecordedAudio() {
     const data = await response.json();
     if (data.success) {
       updateDashboard(data);
+      const citizenMicLabel = document.getElementById('citizenMicLabel');
+      if (citizenMicLabel) citizenMicLabel.innerText = "Tap & Speak (माइक दबाएं)";
       document.getElementById('callStatusText').innerText = "Live Call Analyzed & FIR Generated!";
       document.getElementById('callStatusBanner').style.color = "#34d399";
     }

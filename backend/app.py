@@ -1,6 +1,7 @@
 import os
 import uuid
 import logging
+from typing import Optional
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
@@ -150,18 +151,24 @@ async def process_preset_call(req: PresetProcessRequest):
 @app.post("/api/call/process-audio")
 async def process_audio_call(
     audio: UploadFile = File(...),
+    spoken_text: Optional[str] = Form(None),
     caller_name: str = Form("Citizen Caller"),
     caller_phone: str = Form("+91 98765 11223")
 ):
     complaint_id = f"NV-BNS-2026-{uuid.uuid4().hex[:6].upper()}"
     audio_bytes = await audio.read()
     
-    # Run Prisma STT
-    stt_res = gnani_client.transcribe_audio(audio_bytes, filename=audio.filename)
-    transcript = stt_res.get("transcript", "Emergency statement recorded.")
-    detected_lang = stt_res.get("detected_lang", "hi-IN (Hinglish)")
+    # Check if speech text was transcribed in real-time from client or run STT
+    if spoken_text and spoken_text.strip():
+        transcript = spoken_text.strip()
+        detected_lang = "Indic-Auto (Live Voice Recognition)"
+    else:
+        # Run Prisma STT
+        stt_res = gnani_client.transcribe_audio(audio_bytes, filename=audio.filename)
+        transcript = stt_res.get("transcript", "Emergency statement recorded.")
+        detected_lang = stt_res.get("detected_lang", "hi-IN (Hinglish)")
     
-    # Run Evon Reasoning
+    # Run Evon Reasoning on the actual statement
     reasoning_result = evon_engine.analyze_incident(
         transcript=transcript,
         detected_lang="hi" if "hi" in detected_lang else "te"

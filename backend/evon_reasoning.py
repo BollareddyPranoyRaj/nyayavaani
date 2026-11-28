@@ -129,6 +129,33 @@ class EvonLegalReasoner:
         """Deep reasoning over the vernacular/code-mixed transcript."""
         lower_t = transcript.lower()
         
+        # Check for non-emergency casual greeting or voice test (e.g. "hi", "hello", "test")
+        non_emergency_words = ["hi", "hello", "hey", "test", "testing", "namaste", "halo", "thatsall", "that's all", "check", "hlo"]
+        crime_keywords = [
+            "arrest", "cbi", "police", "customs", "parcel", "money", "paise", "scam", "fraud", 
+            "upi", "otp", "phishing", "threat", "dhamki", "kill", "chori", "trespass", "extort", 
+            "rob", "loot", "hack", "bank", "debit", "credit", "dahej", "violence", "job", "visa"
+        ]
+        
+        has_crime = any(w in lower_t for w in crime_keywords)
+        is_casual = any(w in lower_t for w in non_emergency_words) and not has_crime
+
+        if is_casual or (len(lower_t.split()) <= 4 and not has_crime):
+            return {
+                "incident_type": "Voice Test / Non-Emergency Statement",
+                "category": "General Inquiry",
+                "emergency_tier": "INFO (No Crime Reported)",
+                "legal_sections": [],
+                "extracted_facts": {
+                    "amount_at_stake": "₹0 (No Financial Loss)",
+                    "jurisdiction_type": "Public Assistance / General Police Helpdesk",
+                    "suspect_channel": "Direct Voice Input"
+                },
+                "timbre_voice_script": "नमस्ते! आपकी आवाज़ बिल्कुल साफ़ आ रही है। यदि आपके साथ कोई साइबर फ्रॉड, बैंक से पैसे कटना, या कोई धमकी की घटना हुई है, तो कृपया विस्तार से बताएं। न्यायवाणी तुरंत आपकी सहायता करेगी।",
+                "advisory_en": "No criminal incident detected in your voice statement. If you are experiencing financial fraud, harassment, or threats, please state the incident details clearly to generate an official FIR.",
+                "advisory_hi": "आपके बयान में किसी अपराध की सूचना नहीं मिली है। यदि कोई समस्या या फ्रॉड हुआ है, तो कृपया बोलकर बताएं।"
+            }
+
         # Detection of Modus Operandi across all categories
         if any(w in lower_t for w in ["cbi", "arrest", "skype", "parcel", "customs", "police", "digital arrest", "गिरफ्तार", "अरेस्ट"]):
             case_key = "digital_arrest_scam"
