@@ -40,19 +40,30 @@ CRITICAL RULES:
    - timbre_voice_script: A warm, polite greeting in their language acknowledging their voice and asking if they have an emergency to report.
    - action_taken: "Citizen Line Verified • Ready for Statement"
 
-2. REAL CRIMES & EMERGENCIES (Financial Cyber Fraud, UPI Scam, Theft, Extortion, Land Threat, Domestic Harassment):
-   - incident_type: Specific legal incident title (e.g., "Unauthorized Bank Deduction & Financial Cyber Fraud" or "Cyber Extortion & Digital Arrest")
-   - emergency_tier: "CRITICAL (Golden Hour Active)" if money lost within 24h, else "HIGH" or "MEDIUM"
-   - amount_at_stake: Formatted amount if mentioned (e.g. "₹70,000") or "Pending Bank Audit"
+2. REAL CRIMES & EMERGENCIES (Track citizen keywords and align with exact BNS 2023 & IT Act sections):
+   - Cyber / Banking / UPI Fraud: Section 318(4) BNS (Cheating), Section 66C IT Act (Identity Theft), Section 66D IT Act (Personation), Section 316(2) BNS (Criminal Breach of Trust).
+   - Digital Arrest / Impersonation: Section 308(2) BNS (Extortion), Section 204 BNS (Personating Public Servant), Section 318(4) BNS, Section 66D IT Act.
+   - Theft / House Burglary: Section 303(2) BNS (Theft), Section 305 BNS (Theft in Dwelling), Section 331(4) BNS (House-breaking by night).
+   - Land / Farmland Dispute: Section 329(3) BNS (Criminal Trespass), Section 351(3) BNS (Threat of Death/Hurt), Section 324(4) BNS (Mischief).
+   - Physical Assault / Injury: Section 115(2) BNS (Hurt), Section 117(2) BNS (Grievous Hurt), Section 126(2) BNS (Wrongful Restraint).
+   - Intimidation & Death Threats: Section 351(2) BNS (Criminal Intimidation), Section 351(3) BNS (Threat to Cause Death).
+   - Domestic Violence / Women Safety: Section 85 BNS (Cruelty by In-Laws/Husband), Section 74 BNS (Outraging Modesty), Section 79 BNS.
+   - Hit & Run / Road Accident: Section 106(2) BNS (Hit-and-Run / Failure to Report), Section 106(1) BNS (Rash Negligence), Section 281 BNS (Rash Driving).
+   - Job & Visa Forgery: Section 318(4) BNS (Cheating), Section 336(3) BNS (Forgery for Cheating), Section 340(2) BNS (Using Forged Document).
+   - Robbery & Snatching: Section 304(2) BNS (Snatching), Section 309(4) BNS (Robbery), Section 311 BNS (Armed Robbery).
+
+   - incident_type: Specific legal incident title matching the offense.
+   - emergency_tier: "CRITICAL (Golden Hour Active)" if financial/violent within 24h, else "HIGH" or "MEDIUM"
+   - amount_at_stake: Formatted amount if mentioned (e.g. "₹70,000") or "Pending Bank Audit" or "Immediate Physical Safety Threat"
    - jurisdiction_type: Specific jurisdictional station (e.g. "District Cyber Crime Police Station / Local Thana" or "Jurisdictional Rural Thana")
    - transcript_en: Certified, professional legal English translation of the complainant's statement
    - legal_sections: Array of 1-3 statutory citations with:
-       * section: Exact BNS / IT Act section (e.g., "Section 318(4) BNS 2023", "Section 66C IT Act 2000", "Section 303 BNS 2023")
+       * section: Exact statutory citation (e.g., "Section 318(4) BNS 2023", "Section 66C IT Act 2000", "Section 308(2) BNS 2023")
        * title: Official statutory title
-       * penalty: Imprisonment duration and fine under Indian law
-       * relevance: Concise explanation of why this section applies to their specific facts
-   - timbre_voice_script: Empathetic, calming, reassuring voice guidance in the caller's NATIVE language ({detected_lang}). Explain clearly that an FIR docket has been prepared and urgent steps (like Golden Hour freezing) are active.
-   - action_taken: Immediate police/cybercell action (e.g. "Golden Hour Account Freezing Notice Prepared under Sec 173 BNSS")
+       * penalty: Statutory penalty and maximum imprisonment under Indian law
+       * relevance: Concise 1-sentence explanation of why this section applies to the caller's specific facts
+   - timbre_voice_script: Empathetic, calming, reassuring voice guidance in caller's native language ({detected_lang}).
+   - action_taken: Immediate police action (e.g. "Emergency Freeze Notice Prepared under Sec 173 BNSS / 1930 Cyber Cell")
 
 OUTPUT FORMAT: Return ONLY valid JSON with no markdown wrapping, matching these exact keys:
 {{
