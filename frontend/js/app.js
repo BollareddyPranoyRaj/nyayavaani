@@ -1,5 +1,10 @@
 // NyayaVaani Frontend Interactive Engine
 
+// Auto-redirect 0.0.0.0 to localhost so Chrome enables microphone permissions (getUserMedia)
+if (window.location.hostname === '0.0.0.0') {
+  window.location.hostname = 'localhost';
+}
+
 // =========================================================================
 // FULL-SCREEN MULTILINGUAL PRELOADER (GREETINGS REVEAL BEFORE OPENING)
 // =========================================================================
@@ -563,6 +568,17 @@ function updateDashboard(data) {
 
 // Mic Recording Handling
 async function startMicRecording() {
+  if (window.location.hostname === '0.0.0.0') {
+    window.location.hostname = 'localhost';
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("Microphone is blocked by Chrome on 0.0.0.0. Please open http://localhost:8000 or https://nyayavaani-mify.onrender.com (Redirecting now...)");
+    window.location.hostname = 'localhost';
+    return;
+  }
+
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     mediaRecorder = new MediaRecorder(stream);
