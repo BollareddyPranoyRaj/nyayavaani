@@ -22,7 +22,7 @@ if (window.location.hostname === '0.0.0.0') {
     'NyayaVaani • न्यायवाणी'
   ];
 
-  let index = 0;
+  let index = 1; // Start at 1 because index 0 ('Hello') is already statically rendered on load
   let intervalId = null;
   let isHiding = false;
 
@@ -72,8 +72,7 @@ if (window.location.hostname === '0.0.0.0') {
       }, 90);
     }
 
-    // Play each Indian greeting once without looping
-    changeGreeting();
+    // Start cycling through the Indian languages sequentially
     intervalId = setInterval(changeGreeting, 210);
   }
 
