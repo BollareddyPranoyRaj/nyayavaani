@@ -835,30 +835,6 @@ async function uploadRecordedAudio() {
 }
 
 // Play synthesized natural voice guidance in citizen's native language (Telugu / Hindi / English)
-window.playTTSGuidance = function() {
-  if (!('speechSynthesis' in window)) {
-    alert("Speech synthesis is not supported on this browser.");
-    return;
-  }
-
-  // If already speaking, toggle stop
-  if (window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
-    updateGuidanceBtn(false);
-    return;
-  }
-
-  // Grab the actual guidance text from Citizen Card or Backend Panel
-  const citizenQuote = document.getElementById('citizenAudioQuote');
-  const previewEl = document.getElementById('ttsPreviewText');
-  let textToSpeak = "";
-
-  if (citizenQuote && citizenQuote.innerText.trim()) {
-    textToSpeak = citizenQuote.innerText.trim();
-  } else if (previewEl && previewEl.innerText.trim()) {
-    textToSpeak = previewEl.innerText.trim();
-  }
-
 let activeGeminiAudio = null;
 
 window.playTTSGuidance = async function() {
