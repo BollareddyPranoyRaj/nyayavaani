@@ -157,21 +157,28 @@ class EvonLegalReasoner:
             }
 
         # Detection of Modus Operandi across all categories
-        if any(w in lower_t for w in ["cbi", "arrest", "skype", "parcel", "customs", "police", "digital arrest", "गिरफ्तार", "अरेस्ट"]):
+        if any(w in lower_t for w in ["cbi", "arrest", "skype", "parcel", "customs", "police", "digital arrest", "video call", "गिरफ्तार", "अरेस्ट"]):
             case_key = "digital_arrest_scam"
             incident_type = "Cyber Impersonation & Digital Arrest Extortion"
-        elif any(w in lower_t for w in ["upi", "otp", "paytm", "phonepe", "gpay", "link", "debit", "रुपए कट गए", "पैसे कट"]):
+        elif any(w in lower_t for w in [
+            "money", "bank", "account", "stolen", "stole", "took", "deducted", "debited", "withdrawn", 
+            "upi", "otp", "paytm", "phonepe", "gpay", "link", "debit", "card", "atm", "fraud", "phishing",
+            "रुपए कट गए", "पैसे कट", "पैसे", "खाता", "డబ్బులు", "బ్యాంక్"
+        ]):
             case_key = "upi_phishing"
-            incident_type = "Unauthorized UPI Financial Transfer / Phishing"
+            incident_type = "Unauthorized Bank Deduction & Financial Cyber Fraud"
         elif any(w in lower_t for w in ["job", "visa", "offer letter", "naukri", "नौकरी", "इंटरव्यू", "रुपए मांगे"]):
             case_key = "fake_job_visa_scam"
             incident_type = "Employment Fraud & Document Forgery"
-        elif any(w in lower_t for w in ["patni", "pati", "dahej", "violence", "domestic", "मारपीट", "दहेज", "హింస"]):
+        elif any(w in lower_t for w in ["patni", "pati", "dahej", "violence", "domestic", "husband", "wife", "in-laws", "मारपीट", "दहेज", "హింస"]):
             case_key = "domestic_harassment"
             incident_type = "Cruelty & Domestic Harassment (Sec 85 BNS)"
-        else:
+        elif any(w in lower_t for w in ["land", "property", "khet", "polam", "trespass", "kabza", "kill", "murder", "threat", "dhamki", "weapon", "violence", "beat"]):
             case_key = "land_extortion_threat"
             incident_type = "Criminal Intimidation & Property Trespass"
+        else:
+            case_key = "upi_phishing"
+            incident_type = "Reported Financial Grievance / Cheating"
             
         case_info = self.bns_db[case_key]
         
@@ -183,25 +190,32 @@ class EvonLegalReasoner:
             amount_lost = "₹50,000"
         elif case_key == "domestic_harassment":
             amount_lost = "Immediate Physical Safety Threat"
+        elif any(w in lower_t for w in ["bank", "money", "account", "stolen"]):
+            amount_lost = "Pending Bank Statement Audit"
             
         # Extract suspect channel
         channel = "WhatsApp Video / Skype (VoIP Call)"
-        if "sms" in lower_t or "link" in lower_t:
+        if any(w in lower_t for w in ["bank", "account", "debit", "atm"]):
+            channel = "Online Banking / Net Banking Unauthorized Gateway"
+        elif "sms" in lower_t or "link" in lower_t:
             channel = "Phishing SMS / Fake APK Link"
         elif "khet" in lower_t or "land" in lower_t or "polam" in lower_t:
             channel = "Direct Physical Intimidation at Farmland"
         elif case_key == "fake_job_visa_scam":
             channel = "Telegram / WhatsApp Recruitment Channel"
             
-        # Formulate empathetic voice response for Timbre TTS with natural audio cues
-        if "te" in detected_lang:
+        # Formulate empathetic voice response for Timbre TTS in matching language
+        if detected_lang == "te":
             tts_text = f"<pauses> ఆందోళన చెందకండి. మీ ఫిర్యాదు భారతీయ న్యాయ సంహిత (BNS 2023) కింద నమోదు చేయబడింది. తక్షణ రక్షణ చర్యలు ప్రారంభమయ్యాయి."
             citizen_advisory = case_info.get("advisory_te", case_info["advisory_en"])
-        elif "hi" in detected_lang:
+        elif detected_lang == "hi":
             tts_text = f"<pauses> बिल्कुल शांत हो जाइए। आपकी शिकायत भारतीय न्याय संहिता 2023 के तहत दर्ज कर ली गई है। आवश्यक विधिक एवं पुलिस निर्देश जारी किए जा रहे हैं।"
             citizen_advisory = case_info.get("advisory_hi", case_info["advisory_en"])
-        else:
-            tts_text = f"<pauses> Please stay calm. Your statement has been recorded under the Bharatiya Nyaya Sanhita 2023. An official legal advisory dossier is ready."
+        else:  # English / general
+            if case_key == "upi_phishing":
+                tts_text = f"<pauses> Please stay calm. Your complaint regarding unauthorized bank deduction has been registered under Section 318(4) of Bharatiya Nyaya Sanhita 2023. A Golden Hour notice to freeze recipient accounts has been prepared."
+            else:
+                tts_text = f"<pauses> Please stay calm. Your emergency complaint has been officially registered under Bharatiya Nyaya Sanhita 2023. Law enforcement dispatch instructions have been initiated."
             citizen_advisory = case_info["advisory_en"]
             
         return {

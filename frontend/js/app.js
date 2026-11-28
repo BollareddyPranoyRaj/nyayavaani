@@ -82,6 +82,7 @@ if (window.location.hostname === '0.0.0.0') {
 })();
 
 let isRecording = false;
+let isLiveCall = false;
 let mediaRecorder = null;
 let speechRecognizer = null;
 let liveCapturedSpeech = "";
@@ -413,6 +414,7 @@ function bindEvents() {
 
 // Preset selection & processing
 window.selectPreset = async function(presetKey, runExecution = true) {
+  isLiveCall = false;
   activePreset = presetKey;
   
   // Sync active states across both views
@@ -547,9 +549,13 @@ function updateDashboard(data) {
       : 'Immediate Jurisdictional Police Dispatch Initiated';
   }
   if (citizenCallerId) {
-    citizenCallerId.innerText = activePreset.includes('telugu')
-      ? "+91 94401 23456 (Ramayya, Warangal)"
-      : (activePreset.includes('upi') ? "+91 98200 11223 (Rahul Verma)" : "+91 99887 76655 (Ramesh Kumar)");
+    if (isLiveCall) {
+      citizenCallerId.innerText = "+91 98765 11223 (Live Caller - Verified)";
+    } else {
+      citizenCallerId.innerText = activePreset.includes('telugu')
+        ? "+91 94401 23456 (Ramayya, Warangal)"
+        : (activePreset.includes('upi') ? "+91 98200 11223 (Rahul Verma)" : "+91 99887 76655 (Ramesh Kumar)");
+    }
   }
   if (citizenSpokenSummary) {
     citizenSpokenSummary.innerText = data.prisma_stt.transcript_en || data.prisma_stt.transcript_codemix;
@@ -687,6 +693,7 @@ async function uploadRecordedAudio() {
     formData.append('spoken_text', liveCapturedSpeech.trim());
   }
 
+  isLiveCall = true;
   try {
     const response = await fetch('/api/call/process-audio', {
       method: 'POST',

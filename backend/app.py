@@ -148,6 +148,30 @@ async def process_preset_call(req: PresetProcessRequest):
         "pdf_download_url": f"/api/fir/download/{complaint_id}"
     }
 
+def detect_language(text: str) -> str:
+    """Detect language accurately from Unicode script and key vocabulary."""
+    if any('\u0C00' <= char <= '\u0C7F' for char in text):
+        return "te"
+    if any('\u0900' <= char <= '\u097F' for char in text):
+        return "hi"
+    if any('\u0B80' <= char <= '\u0BFF' for char in text):
+        return "ta"
+    if any('\u0C80' <= char <= '\u0CFF' for char in text):
+        return "kn"
+    if any('\u0980' <= char <= '\u09FF' for char in text):
+        return "bn"
+    
+    lower = text.lower()
+    telugu_words = ["namaskaram", "dabbulu", "sahayam", "chesaru", "nenu", "undi", "andi", "babu", "polam"]
+    hindi_words = ["namaste", "madad", "mera", "meri", "kya", "hua", "hai", "karo", "bhai", "paisa", "paise"]
+    
+    if any(w in lower for w in telugu_words):
+        return "te"
+    if any(w in lower for w in hindi_words):
+        return "hi"
+    
+    return "en"
+
 @app.post("/api/call/process-audio")
 async def process_audio_call(
     audio: UploadFile = File(...),
@@ -161,17 +185,18 @@ async def process_audio_call(
     # Check if speech text was transcribed in real-time from client or run STT
     if spoken_text and spoken_text.strip():
         transcript = spoken_text.strip()
-        detected_lang = "Indic-Auto (Live Voice Recognition)"
+        detected_lang = "en-IN (English)" if detect_language(transcript) == "en" else "Indic-Auto"
     else:
         # Run Prisma STT
         stt_res = gnani_client.transcribe_audio(audio_bytes, filename=audio.filename)
         transcript = stt_res.get("transcript", "Emergency statement recorded.")
         detected_lang = stt_res.get("detected_lang", "hi-IN (Hinglish)")
     
-    # Run Evon Reasoning on the actual statement
+    # Run Evon Reasoning on the actual statement with detected language
+    lang = detect_language(transcript)
     reasoning_result = evon_engine.analyze_incident(
         transcript=transcript,
-        detected_lang="hi" if "hi" in detected_lang else "te"
+        detected_lang=lang
     )
     
     # Generate FIR Document
