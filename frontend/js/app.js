@@ -861,7 +861,13 @@ window.playTTSGuidance = function() {
 
   textToSpeak = textToSpeak.replace(/"/g, '').replace(/<[^>]+>/g, '').trim();
   if (!textToSpeak || textToSpeak === 'Waiting for call analysis...') {
-    textToSpeak = "మీ ఫిర్యాదు నమోదు చేయబడింది. దయచేసి ప్రశాంతంగా ఉండండి, మేము మీకు తక్షణ న్యాయ సహాయం అందిస్తాము.";
+    if (currentSpeechLang === 'hi-IN') {
+      textToSpeak = "आपकी शिकायत दर्ज कर ली गई है। कृपया शांत रहें, हम आपको तुरंत सहायता प्रदान कर रहे हैं।";
+    } else if (currentSpeechLang === 'te-IN') {
+      textToSpeak = "మీ ఫిర్యాదు నమోదు చేయబడింది. దయచేసి ప్రశాంతంగా ఉండండి, మేము మీకు తక్షణ న్యాయ సహాయం అందిస్తాము.";
+    } else {
+      textToSpeak = "Your complaint has been registered. Please stay calm, we are assisting you immediately.";
+    }
   }
 
   window.speechSynthesis.cancel();

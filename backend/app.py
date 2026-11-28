@@ -184,6 +184,14 @@ def translate_to_certified_english(transcript: str, detected_lang: str) -> str:
     # Greetings & Common Telugu/Hindi Phrases
     if any(w in lower for w in ["ఎలా ఉన్నారు", "బాగున్నారా", "నమస్కారం", "అందరూ", "ela unnaru", "bagunnara", "andaru"]):
         return "Caller states: 'Greetings to everyone, how is everybody doing today?' (Casual friendly greeting / voice check)."
+    if any(w in lower for w in ["नमस्ते", "नमस्कार", "कैसे हैं", "कैसे हो", "सब लोग", "sab theek", "kya haal", "kaise ho"]):
+        return "Caller states: 'Namaste and greetings to everyone, how is everybody doing today?' (Casual friendly greeting / voice check)."
+
+    if any(w in lower for w in ["पैसे कट गए", "पैसे चोरी", "खाते से कट गए", "ओटीपी", "धोखाधड़ी", "paise kat gaye", "paise cut gaye", "dhokhadhadi"]):
+        return "Complainant states unauthorized money was deducted/stolen from their bank account via financial cyber fraud."
+
+    if any(w in lower for w in ["डिजिटल अरेस्ट", "कॉल आया", "सीबीआई", "पुलिस", "digital arrest", "skype", "parcel"]):
+        return "Complainant reporting cyber extortion and fraudulent digital arrest threat by unknown impersonators."
 
     if any(w in lower for w in ["70000", "70,000", "poyeyi", "poyayi"]) and any(w in lower for w in ["ee roju", "eeroju", "account", "bank", "dabbu", "dabbulu", "heroes dubbed"]):
         return "Complainant states that today ₹70,000 was unauthorizedly deducted / stolen from their account."
@@ -238,6 +246,9 @@ async def process_audio_call(
         elif detect_language(transcript) == "te":
             detected_lang = "te-IN (Telugu Vernacular)"
             lang = "te"
+        elif detect_language(transcript) == "hi":
+            detected_lang = "hi-IN (Hindi Regional)"
+            lang = "hi"
         else:
             detected_lang = "en-IN (English)" if detect_language(transcript) == "en" else "Indic-Auto"
             lang = detect_language(transcript)
@@ -245,8 +256,15 @@ async def process_audio_call(
         # Run Prisma STT
         stt_res = gnani_client.transcribe_audio(audio_bytes, filename=audio.filename)
         transcript = stt_res.get("transcript", "Emergency statement recorded.")
-        detected_lang = "te-IN (Telugu)" if selected_lang and "te" in selected_lang else stt_res.get("detected_lang", "hi-IN (Hinglish)")
-        lang = "te" if selected_lang and "te" in selected_lang else detect_language(transcript)
+        if selected_lang and "te" in selected_lang.lower():
+            detected_lang = "te-IN (Telugu Vernacular)"
+            lang = "te"
+        elif selected_lang and "hi" in selected_lang.lower():
+            detected_lang = "hi-IN (Hindi Regional)"
+            lang = "hi"
+        else:
+            lang = detect_language(transcript)
+            detected_lang = "hi-IN (Hindi Regional)" if lang == "hi" else ("te-IN (Telugu Vernacular)" if lang == "te" else "en-IN (English)")
     
     # Run Gemini 2.5 Flash Legal Reasoning & Certified Translation (with local Evon fallback)
     reasoning_result = gemini_engine.analyze_incident(
