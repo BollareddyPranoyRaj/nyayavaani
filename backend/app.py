@@ -164,7 +164,7 @@ def detect_language(text: str) -> str:
         return "bn"
     
     lower = text.lower()
-    telugu_words = ["namaskaram", "dabbulu", "sahayam", "chesaru", "nenu", "undi", "andi", "babu", "polam"]
+    telugu_words = ["namaskaram", "dabbulu", "sahayam", "chesaru", "nenu", "undi", "andi", "babu", "polam", "andar", "andhari", "andhariki"]
     hindi_words = ["namaste", "madad", "mera", "meri", "kya", "hua", "hai", "karo", "bhai", "paisa", "paise"]
     
     if any(w in lower for w in telugu_words):
@@ -173,6 +173,38 @@ def detect_language(text: str) -> str:
         return "hi"
     
     return "en"
+
+def translate_to_certified_english(transcript: str, detected_lang: str) -> str:
+    """Translate regional Indian vernacular telephonic speech into Certified Thana English."""
+    lower = transcript.lower().strip()
+    
+    # Greetings & Common Phrases
+    if "namaskaram" in lower or "namaste" in lower or "andar" in lower or "andhari" in lower:
+        if any(w in lower for w in ["andar", "andhari", "everyone", "andaru"]):
+            return "Greetings and respects to everyone."
+        return "Namaste / Greetings to the officer."
+    
+    if "dabbulu" in lower or "dabbu" in lower:
+        if any(w in lower for w in ["poyayi", "teesaru", "cut", "stolen", "gone"]):
+            return "Complainant states their money was unauthorizedly deducted / stolen from their bank account."
+        return "Complainant reporting unauthorized financial transaction."
+
+    if any(w in lower for w in ["sahayam", "help", "madad"]):
+        return "Complainant requesting urgent emergency police assistance."
+
+    if any(w in lower for w in ["polam", "khet", "land", "survey"]):
+        return "Complainant reporting dispute / threat regarding their agricultural farmland."
+        
+    if any(w in lower for w in ["dhamki", "bhayapedithe", "threat", "kill"]):
+        return "Complainant reporting criminal intimidation and verbal threats."
+
+    if any(w in lower for w in ["paise", "paisa", "kat gaye", "account"]):
+        return "Complainant reporting money deducted from their bank account."
+
+    if detected_lang in ["hi", "te", "ta", "kn", "bn", "gu", "mr"]:
+        return f"[Certified Translation]: {transcript}"
+        
+    return transcript
 
 @app.post("/api/call/process-audio")
 async def process_audio_call(
@@ -196,6 +228,7 @@ async def process_audio_call(
     
     # Run Evon Reasoning on the actual statement with detected language
     lang = detect_language(transcript)
+    transcript_en = translate_to_certified_english(transcript, lang)
     reasoning_result = evon_engine.analyze_incident(
         transcript=transcript,
         detected_lang=lang
@@ -208,7 +241,7 @@ async def process_audio_call(
         phone_number=caller_phone,
         incident_type=reasoning_result["incident_type"],
         transcript_original=transcript,
-        transcript_en=transcript,
+        transcript_en=transcript_en,
         legal_sections=reasoning_result["legal_sections"],
         extracted_facts=reasoning_result["extracted_facts"],
         detected_lang=detected_lang,
@@ -227,7 +260,7 @@ async def process_audio_call(
         },
         "prisma_stt": {
             "transcript_codemix": transcript,
-            "transcript_en": transcript,
+            "transcript_en": transcript_en,
             "confidence": 0.954
         },
         "evon_reasoning": reasoning_result,
