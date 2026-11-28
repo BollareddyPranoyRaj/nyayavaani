@@ -97,6 +97,20 @@ let waveformAnimId = null;
 let liveClockInterval = null;
 let recordingDurationSeconds = 0;
 let recordingTimerInterval = null;
+let currentSpeechLang = 'te-IN'; // Default Telugu speech recognition
+
+window.setSpeechLang = function(langCode) {
+  currentSpeechLang = langCode;
+  document.querySelectorAll('.mic-lang-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(langCode));
+  });
+  const label = document.getElementById('citizenMicLabel');
+  if (label && !isRecording) {
+    if (langCode === 'te-IN') label.innerText = "Tap & Speak (మాట్లాడండి)";
+    else if (langCode === 'hi-IN') label.innerText = "Tap & Speak (माइक दबाएं)";
+    else label.innerText = "Tap & Speak (Speak Issue)";
+  }
+};
 
 // Forensic Indian Standard Time (IST) Formatters
 function formatISTTime(date = new Date()) {
@@ -682,7 +696,7 @@ async function startMicRecording() {
         speechRecognizer = new SpeechRec();
         speechRecognizer.continuous = true;
         speechRecognizer.interimResults = true;
-        speechRecognizer.lang = 'en-IN'; // catches Indian English, Hindi, Telugu phrases
+        speechRecognizer.lang = currentSpeechLang; // te-IN (Telugu), hi-IN (Hindi), or en-IN (English)
         speechRecognizer.onresult = (ev) => {
           let str = "";
           for (let i = 0; i < ev.results.length; i++) {
@@ -788,6 +802,7 @@ async function uploadRecordedAudio() {
   formData.append('audio', audioBlob, 'live_telephonic_call.wav');
   formData.append('caller_name', 'Live Citizen Caller');
   formData.append('caller_phone', '+91 99887 76655');
+  formData.append('selected_lang', currentSpeechLang);
 
   // Attach the real transcribed speech from the user
   if (liveCapturedSpeech && liveCapturedSpeech.trim()) {

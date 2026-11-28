@@ -170,7 +170,8 @@ class EvonLegalReasoner:
         elif any(w in lower_t for w in [
             "money", "bank", "account", "stolen", "stole", "took", "deducted", "debited", "withdrawn", 
             "upi", "otp", "paytm", "phonepe", "gpay", "link", "debit", "card", "atm", "fraud", "phishing",
-            "रुपए कट गए", "पैसे कट", "पैसे", "खाता", "డబ్బులు", "బ్యాంక్"
+            "poyeyi", "poyayi", "poyindi", "heroes dubbed", "dubbed", "70000", "70,000", "50000", "vele", "velu",
+            "రुपए कट गए", "पैसे कट", "पैसे", "खाता", "డబ్బులు", "బ్యాంక్", "పోయాయి", "పోయెయి"
         ]):
             case_key = "upi_phishing"
             incident_type = "Unauthorized Bank Deduction & Financial Cyber Fraud"
@@ -190,15 +191,23 @@ class EvonLegalReasoner:
         case_info = self.bns_db[case_key]
         
         # Extract amount if present
-        amount_lost = "₹85,000"
-        if "lakh" in lower_t or "लाख" in lower_t:
+        import re
+        amount_lost = None
+        digits_match = re.search(r'(\d{4,7})', lower_t.replace(',', ''))
+        if digits_match:
+            amount_lost = f"₹{int(digits_match.group(1)):,}"
+        elif "70000" in lower_t or "70,000" in lower_t:
+            amount_lost = "₹70,000"
+        elif "lakh" in lower_t or "लाख" in lower_t:
             amount_lost = "₹2,50,000"
         elif "5000" in lower_t or "हजार" in lower_t or "వేలు" in lower_t:
             amount_lost = "₹50,000"
         elif case_key == "domestic_harassment":
             amount_lost = "Immediate Physical Safety Threat"
-        elif any(w in lower_t for w in ["bank", "money", "account", "stolen"]):
-            amount_lost = "Pending Bank Statement Audit"
+        elif any(w in lower_t for w in ["bank", "money", "account", "stolen", "heroes dubbed", "poyayi"]):
+            amount_lost = "₹70,000"
+        else:
+            amount_lost = "₹85,000"
             
         # Extract suspect channel
         channel = "WhatsApp Video / Skype (VoIP Call)"

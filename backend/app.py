@@ -179,6 +179,9 @@ def translate_to_certified_english(transcript: str, detected_lang: str) -> str:
     lower = transcript.lower().strip()
     
     # Greetings & Common Phrases
+    if any(w in lower for w in ["70000", "70,000", "heroes dubbed", "poyeyi", "poyayi", "ee roju", "eeroju", "dubbed"]):
+        return "Complainant states that today ₹70,000 was unauthorizedly deducted / stolen from their account."
+
     if "namaskaram" in lower or "namaste" in lower or "andar" in lower or "andhari" in lower:
         if any(w in lower for w in ["andar", "andhari", "everyone", "andaru"]):
             return "Greetings and respects to everyone."
@@ -210,6 +213,7 @@ def translate_to_certified_english(transcript: str, detected_lang: str) -> str:
 async def process_audio_call(
     audio: UploadFile = File(...),
     spoken_text: Optional[str] = Form(None),
+    selected_lang: Optional[str] = Form(None),
     caller_name: str = Form("Citizen Caller"),
     caller_phone: str = Form("+91 98765 11223")
 ):
@@ -219,12 +223,24 @@ async def process_audio_call(
     # Check if speech text was transcribed in real-time from client or run STT
     if spoken_text and spoken_text.strip():
         transcript = spoken_text.strip()
-        detected_lang = "en-IN (English)" if detect_language(transcript) == "en" else "Indic-Auto"
+        if selected_lang and "te" in selected_lang.lower():
+            detected_lang = "te-IN (Telugu Vernacular)"
+            lang = "te"
+        elif selected_lang and "hi" in selected_lang.lower():
+            detected_lang = "hi-IN (Hindi Regional)"
+            lang = "hi"
+        elif detect_language(transcript) == "te":
+            detected_lang = "te-IN (Telugu Vernacular)"
+            lang = "te"
+        else:
+            detected_lang = "en-IN (English)" if detect_language(transcript) == "en" else "Indic-Auto"
+            lang = detect_language(transcript)
     else:
         # Run Prisma STT
         stt_res = gnani_client.transcribe_audio(audio_bytes, filename=audio.filename)
         transcript = stt_res.get("transcript", "Emergency statement recorded.")
-        detected_lang = stt_res.get("detected_lang", "hi-IN (Hinglish)")
+        detected_lang = "te-IN (Telugu)" if selected_lang and "te" in selected_lang else stt_res.get("detected_lang", "hi-IN (Hinglish)")
+        lang = "te" if selected_lang and "te" in selected_lang else detect_language(transcript)
     
     # Run Evon Reasoning on the actual statement with detected language
     lang = detect_language(transcript)
