@@ -9,20 +9,21 @@ if (window.location.hostname === '0.0.0.0') {
 // FULL-SCREEN MULTILINGUAL PRELOADER (GREETINGS REVEAL BEFORE OPENING)
 // =========================================================================
 (function initGreetingsPreloader() {
+  // 9 Distinct Regional Indic Scripts + English + Title Finale (Strictly 1 greeting per unique script)
   const greetings = [
-    'Hello',
-    'నమస్కారం',       // Telugu
-    'नमस्ते',          // Hindi
-    'வணக்கம்',         // Tamil
-    'ನಮಸ್ಕಾರ',        // Kannada
-    'नमस्कार',         // Marathi
-    'নমস্কার',         // Bengali
-    'નમસ્તે',          // Gujarati
-    'ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ',    // Punjabi
-    'NyayaVaani • न्यायवाणी'
+    'Hello',            // 1. English
+    'నమస్కారం',        // 2. Telugu (తెలుగు)
+    'नमस्ते',           // 3. Hindi (हिन्दी - Devanagari)
+    'வணக்கம்',          // 4. Tamil (தமிழ்)
+    'ನಮಸ್ಕಾರ',         // 5. Kannada (ಕನ್ನಡ)
+    'নমস্কার',          // 6. Bengali (বাংলা)
+    'નમસ્તે',           // 7. Gujarati (ગુજરાતી)
+    'ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ',     // 8. Punjabi (ਪੰਜਾਬੀ - Gurmukhi)
+    'നമസ്കാരം',        // 9. Malayalam (മലയാളം)
+    'NyayaVaani • न्यायवाणी' // 10. Title Finale
   ];
 
-  let index = 1; // Start at 1 because index 0 ('Hello') is already statically rendered on load
+  let index = 1; // Starts at 1 because 'Hello' is already shown on initial paint
   let intervalId = null;
   let isHiding = false;
 
