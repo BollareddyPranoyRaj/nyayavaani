@@ -859,6 +859,32 @@ window.playTTSGuidance = function() {
     textToSpeak = previewEl.innerText.trim();
   }
 
+let activeGeminiAudio = null;
+
+window.playTTSGuidance = async function() {
+  // If already playing audio, toggle pause
+  if (activeGeminiAudio && !activeGeminiAudio.paused) {
+    activeGeminiAudio.pause();
+    activeGeminiAudio = null;
+    updateGuidanceBtn(false);
+    return;
+  }
+  if (window.speechSynthesis && window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    updateGuidanceBtn(false);
+    return;
+  }
+
+  const citizenQuote = document.getElementById('citizenAudioQuote');
+  const previewEl = document.getElementById('ttsPreviewText');
+  let textToSpeak = "";
+
+  if (citizenQuote && citizenQuote.innerText.trim()) {
+    textToSpeak = citizenQuote.innerText.trim();
+  } else if (previewEl && previewEl.innerText.trim()) {
+    textToSpeak = previewEl.innerText.trim();
+  }
+
   textToSpeak = textToSpeak.replace(/"/g, '').replace(/<[^>]+>/g, '').trim();
   if (!textToSpeak || textToSpeak === 'Waiting for call analysis...') {
     if (currentSpeechLang === 'hi-IN') {
@@ -870,27 +896,59 @@ window.playTTSGuidance = function() {
     }
   }
 
+  // 1. Primary: Generate authentic Google Gemini Studio Voice (Aoede - Gemini Live Voice)
+  updateGuidanceBtn(true, "Connecting Gemini Voice...");
+  try {
+    const res = await fetch('/api/audio/gemini-tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: textToSpeak, voice: 'Aoede' })
+    });
+    if (res.ok) {
+      const blob = await res.blob();
+      const audioUrl = URL.createObjectURL(blob);
+      const audio = new Audio(audioUrl);
+      activeGeminiAudio = audio;
+
+      audio.onplay = () => updateGuidanceBtn(true, "Speaking (Google Gemini Voice)...");
+      audio.onended = () => {
+        updateGuidanceBtn(false);
+        activeGeminiAudio = null;
+        URL.revokeObjectURL(audioUrl);
+      };
+      audio.onerror = () => {
+        activeGeminiAudio = null;
+        fallbackBrowserSpeech(textToSpeak);
+      };
+
+      await audio.play();
+      return;
+    }
+  } catch (err) {
+    console.warn("Gemini TTS server call failed, using fallback browser voice:", err);
+  }
+
+  // 2. Resilient Fallback: Browser Neural Speech
+  fallbackBrowserSpeech(textToSpeak);
+};
+
+function fallbackBrowserSpeech(textToSpeak) {
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(textToSpeak);
 
-  // Auto-detect script to select correct regional language
   if (/[\u0C00-\u0C7F]/.test(textToSpeak)) {
-    utter.lang = 'te-IN'; // Telugu
+    utter.lang = 'te-IN';
   } else if (/[\u0900-\u097F]/.test(textToSpeak)) {
-    utter.lang = 'hi-IN'; // Hindi
+    utter.lang = 'hi-IN';
   } else if (/[\u0B80-\u0BFF]/.test(textToSpeak)) {
-    utter.lang = 'ta-IN'; // Tamil
+    utter.lang = 'ta-IN';
   } else {
-    utter.lang = 'en-IN'; // Indian English
+    utter.lang = 'en-IN';
   }
 
-  // Match best high-fidelity natural voice (Google / Natural / Enhanced)
   const voices = window.speechSynthesis.getVoices();
   const langPrefix = utter.lang.split('-')[0].toLowerCase();
-  const candidates = voices.filter(v => {
-    const vLang = (v.lang || '').replace('_', '-').toLowerCase();
-    return vLang.startsWith(langPrefix);
-  });
+  const candidates = voices.filter(v => (v.lang || '').replace('_', '-').toLowerCase().startsWith(langPrefix));
 
   candidates.sort((a, b) => {
     const score = v => {
@@ -904,26 +962,22 @@ window.playTTSGuidance = function() {
     return score(b) - score(a);
   });
 
-  if (candidates.length > 0) {
-    utter.voice = candidates[0];
-  }
-
-  // Active, crisp, and responsive cadence (no lazy dragging or robotic drone)
+  if (candidates.length > 0) utter.voice = candidates[0];
   utter.rate = 1.12;
   utter.pitch = 1.04;
 
-  utter.onstart = () => updateGuidanceBtn(true);
+  utter.onstart = () => updateGuidanceBtn(true, "Speaking Guidance...");
   utter.onend = () => updateGuidanceBtn(false);
   utter.onerror = () => updateGuidanceBtn(false);
 
   window.speechSynthesis.speak(utter);
-};
+}
 
-function updateGuidanceBtn(isSpeaking) {
+function updateGuidanceBtn(isSpeaking, customText) {
   const btns = document.querySelectorAll('.btn-listen-guidance, .btn-audio-play');
   btns.forEach(b => {
     if (isSpeaking) {
-      b.innerHTML = '<i data-lucide="volume-2"></i> Speaking Guidance... (Tap to Pause)';
+      b.innerHTML = `<i data-lucide="volume-2"></i> ${customText || 'Speaking Guidance... (Tap to Pause)'}`;
       b.style.borderColor = '#047857';
     } else {
       b.innerHTML = '<i data-lucide="play"></i> Listen to Guidance';

@@ -296,3 +296,15 @@ async def download_fir_pdf(complaint_id: str):
         media_type="application/pdf",
         filename=f"Official_FIR_{complaint_id}.pdf"
     )
+
+class GeminiTTSRequest(BaseModel):
+    text: str
+    voice: Optional[str] = "Aoede"
+
+@app.post("/api/audio/gemini-tts")
+async def generate_gemini_tts(req: GeminiTTSRequest):
+    """Generate authentic, lifelike Google Gemini Studio voice audio (Aoede/Kore/Puck)."""
+    wav_bytes = gemini_engine.synthesize_speech(req.text, req.voice or "Aoede")
+    if not wav_bytes:
+        raise HTTPException(status_code=500, detail="Gemini voice synthesis failed")
+    return Response(content=wav_bytes, media_type="audio/wav")

@@ -1,7 +1,10 @@
 import json
 import logging
 import requests
-from typing import Dict, Any
+import base64
+import io
+import wave
+from typing import Dict, Any, Optional
 from backend.config import settings
 from backend.legal_db import offline_bns_triage
 
@@ -123,5 +126,46 @@ OUTPUT FORMAT: Return ONLY valid JSON with no markdown wrapping, matching these 
         except Exception as e:
             logger.error(f"Error calling Gemini API: {e}")
             return offline_bns_triage(transcript, detected_lang)
+
+    def synthesize_speech(self, text: str, voice_name: str = "Aoede") -> Optional[bytes]:
+        """Synthesize real-world Google Gemini Studio Neural Voice (24kHz WAV)."""
+        if not self.api_key or not text:
+            return None
+        
+        # Clean speech tags and html
+        clean_text = text.replace("<pauses>", "... ").replace('"', '').strip()
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={self.api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": clean_text}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {
+                        "prebuiltVoiceConfig": {
+                            "voiceName": voice_name
+                        }
+                    }
+                }
+            }
+        }
+        try:
+            res = requests.post(url, json=payload, timeout=15)
+            if res.status_code == 200:
+                pcm_base64 = res.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
+                raw_pcm = base64.b64decode(pcm_base64)
+                
+                # Wrap 24kHz 16-bit Mono PCM into standard playable WAV
+                wav_buf = io.BytesIO()
+                with wave.open(wav_buf, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(24000)
+                    wf.writeframes(raw_pcm)
+                return wav_buf.getvalue()
+            else:
+                logger.error(f"Gemini TTS API returned {res.status_code}: {res.text}")
+        except Exception as e:
+            logger.error(f"Error in Gemini TTS synthesis: {e}")
+        return None
 
 gemini_engine = GeminiLegalIntelligence()
