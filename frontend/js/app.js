@@ -89,6 +89,8 @@ let isLiveCall = false;
 let mediaRecorder = null;
 let speechRecognizer = null;
 let liveCapturedSpeech = "";
+let accumulatedDeposition = "";
+let currentTurnSpeech = "";
 let recordedAudioChunks = [];
 let audioContext = null;
 let currentComplaintId = "NV-BNS-2026-AP8921";
@@ -694,7 +696,7 @@ async function startMicRecording() {
     mediaRecorder.start();
 
     // Start live speech recognizer in browser to transcribe user's actual words
-    liveCapturedSpeech = "";
+    currentTurnSpeech = "";
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       try {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -707,11 +709,12 @@ async function startMicRecording() {
           for (let i = 0; i < ev.results.length; i++) {
             str += ev.results[i][0].transcript + " ";
           }
-          liveCapturedSpeech = str.trim();
-          console.log("Real-time spoken words:", liveCapturedSpeech);
+          currentTurnSpeech = str.trim();
+          liveCapturedSpeech = accumulatedDeposition ? `${accumulatedDeposition} • ${currentTurnSpeech}` : currentTurnSpeech;
+          console.log("Real-time spoken words:", currentTurnSpeech);
           const citizenMicLabel = document.getElementById('citizenMicLabel');
-          if (citizenMicLabel && liveCapturedSpeech) {
-            citizenMicLabel.innerText = `"${liveCapturedSpeech.slice(-25)}" (Tap to Stop)`;
+          if (citizenMicLabel && currentTurnSpeech) {
+            citizenMicLabel.innerText = `"${currentTurnSpeech.slice(-25)}" (Tap to Stop)`;
           }
         };
         speechRecognizer.onerror = (err) => console.log("SpeechRec notice:", err);
@@ -809,9 +812,13 @@ async function uploadRecordedAudio() {
   formData.append('caller_phone', '+91 99887 76655');
   formData.append('selected_lang', currentSpeechLang);
 
-  // Attach the real transcribed speech from the user
-  if (liveCapturedSpeech && liveCapturedSpeech.trim()) {
-    formData.append('spoken_text', liveCapturedSpeech.trim());
+  // Attach the current turn speech and previous history to preserve all deposition facts
+  const textToSend = currentTurnSpeech || liveCapturedSpeech;
+  if (textToSend && textToSend.trim()) {
+    formData.append('spoken_text', textToSend.trim());
+  }
+  if (accumulatedDeposition && accumulatedDeposition.trim()) {
+    formData.append('history', accumulatedDeposition.trim());
   }
 
   isLiveCall = true;
@@ -822,15 +829,63 @@ async function uploadRecordedAudio() {
     });
     const data = await response.json();
     if (data.success) {
+      if (data.full_history) {
+        accumulatedDeposition = data.full_history;
+      }
       updateDashboard(data);
+
       const citizenMicLabel = document.getElementById('citizenMicLabel');
-      if (citizenMicLabel) citizenMicLabel.innerText = "Tap & Speak (माइक दबाएं)";
-      document.getElementById('callStatusText').innerText = "Live Call Analyzed & FIR Generated!";
-      document.getElementById('callStatusBanner').style.color = "#34d399";
+      const citizenRecStatus = document.getElementById('citizenRecStatus');
+
+      if (data.status === 'asking_followup' && data.follow_up_question) {
+        if (citizenRecStatus) {
+          citizenRecStatus.classList.remove('hidden');
+          citizenRecStatus.innerHTML = `<span class="rec-dot" style="background:#f59e0b"></span><span class="rec-text" style="color:#d97706;font-weight:600">AI Officer Follow-Up: Tap Mic & Answer</span>`;
+        }
+        if (citizenMicLabel) {
+          citizenMicLabel.innerText = "Tap & Answer Question (జవాబు చెప్పండి / जवाब दें)";
+        }
+        document.getElementById('callStatusText').innerText = "Follow-up question asked by AI Officer";
+        document.getElementById('callStatusBanner').style.color = "#f59e0b";
+        // Speak follow-up question directly using Google Gemini Studio Voice
+        playGeminiSpeechDirectly(data.follow_up_question);
+      } else {
+        if (citizenMicLabel) {
+          citizenMicLabel.innerText = "Tap & Speak to Add More (లేదా కొత్త కేసు)";
+        }
+        document.getElementById('callStatusText').innerText = "Live Call Analyzed & FIR Generated!";
+        document.getElementById('callStatusBanner').style.color = "#34d399";
+      }
     }
   } catch (err) {
     console.error(err);
     document.getElementById('callStatusText').innerText = "Live processing error";
+  }
+}
+
+async function playGeminiSpeechDirectly(text) {
+  if (!text) return;
+  try {
+    const res = await fetch('/api/audio/gemini-tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, voice: 'Aoede' })
+    });
+    if (res.ok) {
+      const blob = await res.blob();
+      const audioUrl = URL.createObjectURL(blob);
+      const audio = new Audio(audioUrl);
+      activeGeminiAudio = audio;
+      audio.onplay = () => updateGuidanceBtn(true, "AI Officer Speaking Question...");
+      audio.onended = () => {
+        updateGuidanceBtn(false);
+        activeGeminiAudio = null;
+        URL.revokeObjectURL(audioUrl);
+      };
+      await audio.play();
+    }
+  } catch (e) {
+    console.warn("Direct Gemini TTS speech notice:", e);
   }
 }
 
@@ -881,24 +936,27 @@ window.playTTSGuidance = async function() {
       body: JSON.stringify({ text: textToSpeak, voice: 'Aoede' })
     });
     if (res.ok) {
-      const blob = await res.blob();
-      const audioUrl = URL.createObjectURL(blob);
-      const audio = new Audio(audioUrl);
-      activeGeminiAudio = audio;
+      const cType = res.headers.get('content-type') || '';
+      if (cType.includes('audio')) {
+        const blob = await res.blob();
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        activeGeminiAudio = audio;
 
-      audio.onplay = () => updateGuidanceBtn(true, "Speaking (Google Gemini Voice)...");
-      audio.onended = () => {
-        updateGuidanceBtn(false);
-        activeGeminiAudio = null;
-        URL.revokeObjectURL(audioUrl);
-      };
-      audio.onerror = () => {
-        activeGeminiAudio = null;
-        fallbackBrowserSpeech(textToSpeak);
-      };
+        audio.onplay = () => updateGuidanceBtn(true, "Speaking (Google Gemini Voice)...");
+        audio.onended = () => {
+          updateGuidanceBtn(false);
+          activeGeminiAudio = null;
+          URL.revokeObjectURL(audioUrl);
+        };
+        audio.onerror = () => {
+          activeGeminiAudio = null;
+          fallbackBrowserSpeech(textToSpeak);
+        };
 
-      await audio.play();
-      return;
+        await audio.play();
+        return;
+      }
     }
   } catch (err) {
     console.warn("Gemini TTS server call failed, using fallback browser voice:", err);

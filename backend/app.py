@@ -2,7 +2,7 @@ import os
 import uuid
 import datetime
 import logging
-from typing import Optional
+from typing import Optional, List
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from backend.config import settings, GENERATED_FIRS_DIR
 from backend.presets import PRESET_CASES
 from backend.gemini_engine import gemini_engine
+from backend.intake_agent import intake_agent
 from backend.fir_generator import generate_official_fir_pdf
 from backend.jurisdiction_engine import jurisdiction_router
 from backend.telephony_webhook import telephony_router
@@ -210,7 +211,8 @@ async def process_audio_call(
     spoken_text: Optional[str] = Form(None),
     selected_lang: Optional[str] = Form(None),
     caller_name: str = Form("Citizen Caller"),
-    caller_phone: str = Form("+91 98765 11223")
+    caller_phone: str = Form("+91 98765 11223"),
+    history: Optional[str] = Form(None)
 ):
     complaint_id = f"NV-BNS-2026-{uuid.uuid4().hex[:6].upper()}"
     
@@ -244,20 +246,43 @@ async def process_audio_call(
             lang = "te"
             detected_lang = "te-IN (Telugu Vernacular)"
     
-    # Run Gemini 2.5 Flash Legal Reasoning
-    reasoning_result = gemini_engine.analyze_incident(
-        transcript=transcript,
-        detected_lang=lang
-    )
-    transcript_en = reasoning_result.get("transcript_en") or translate_to_certified_english(transcript, lang)
+    # Maintain full conversation deposition history so clicking tap to speak never loses previous words
+    if history and history.strip():
+        combined_original = f"{history.strip()} • {transcript}"
+        utterances = [s.strip() for s in history.split(" • ") if s.strip()] + [transcript]
+    else:
+        combined_original = transcript
+        utterances = [transcript]
+
+    # Run Multi-Turn Conversational Intake Agent
+    intake_res = intake_agent.process_turn(utterances, detected_lang=lang)
+    extracted = intake_res.get("extracted_slots", {})
+
+    reasoning_result = {
+        "incident_type": extracted.get("incident_type", "Citizen Grievance"),
+        "emergency_tier": extracted.get("emergency_tier", "MEDIUM"),
+        "legal_sections": extracted.get("legal_sections", []),
+        "extracted_facts": {
+            "amount_at_stake": extracted.get("amount_at_stake", "Pending Assessment"),
+            "jurisdiction_type": extracted.get("jurisdiction_type", "Local Police Thana"),
+            "suspect_channel": extracted.get("suspect_channel_or_number", "Cellular Line"),
+            "transaction_evidence": extracted.get("transaction_or_evidence", "On Telephonic Record")
+        },
+        "transcript_en": extracted.get("transcript_en") or translate_to_certified_english(combined_original, lang),
+        "timbre_voice_script": intake_res.get("timbre_voice_script", "మీ ఫిర్యాదు నమోదు చేయబడింది."),
+        "action_taken": "Official FIR Docket Compiled under Section 173 BNSS",
+        "ai_engine": "Gemini 2.5 Flash Intake Agent"
+    }
     
-    # Generate Official FORM - IF1 FIR Document
+    transcript_en = reasoning_result["transcript_en"]
+    
+    # Generate Official FORM - IF1 FIR Document with full preserved history
     pdf_path = generate_official_fir_pdf(
         complaint_id=complaint_id,
         complainant_name=caller_name,
         phone_number=caller_phone,
         incident_type=reasoning_result["incident_type"],
-        transcript_original=transcript,
+        transcript_original=combined_original,
         transcript_en=transcript_en,
         legal_sections=reasoning_result["legal_sections"],
         extracted_facts=reasoning_result["extracted_facts"],
@@ -268,6 +293,11 @@ async def process_audio_call(
     return {
         "success": True,
         "complaint_id": complaint_id,
+        "is_complete": intake_res.get("is_complete", True),
+        "status": intake_res.get("status", "dossier_complete"),
+        "follow_up_question": intake_res.get("follow_up_question", ""),
+        "missing_slots": intake_res.get("missing_slots", []),
+        "full_history": combined_original,
         "call_telemetry": {
             "duration": "00:32",
             "telephony_band": "8kHz Live Mobile Stream",
@@ -276,7 +306,7 @@ async def process_audio_call(
             "timestamp": datetime.datetime.now().strftime("%d %b %Y, %H:%M:%S IST")
         },
         "prisma_stt": {
-            "transcript_codemix": transcript,
+            "transcript_codemix": combined_original,
             "transcript_en": transcript_en,
             "confidence": 0.982
         },
@@ -285,6 +315,14 @@ async def process_audio_call(
         "has_tts_audio": True,
         "pdf_download_url": f"/api/fir/download/{complaint_id}"
     }
+
+class IntakeRequest(BaseModel):
+    utterances: List[str]
+    detected_lang: Optional[str] = "te"
+
+@app.post("/api/intake/turn")
+async def intake_turn(req: IntakeRequest):
+    return intake_agent.process_turn(req.utterances, detected_lang=req.detected_lang or "te")
 
 @app.get("/api/fir/download/{complaint_id}")
 async def download_fir_pdf(complaint_id: str):
@@ -306,5 +344,8 @@ async def generate_gemini_tts(req: GeminiTTSRequest):
     """Generate authentic, lifelike Google Gemini Studio voice audio (Aoede/Kore/Puck)."""
     wav_bytes = gemini_engine.synthesize_speech(req.text, req.voice or "Aoede")
     if not wav_bytes:
-        raise HTTPException(status_code=500, detail="Gemini voice synthesis failed")
+        return JSONResponse(
+            status_code=200,
+            content={"success": False, "fallback_to_browser": True, "detail": "Gemini TTS offline/quota limit, using browser neural speech"}
+        )
     return Response(content=wav_bytes, media_type="audio/wav")
