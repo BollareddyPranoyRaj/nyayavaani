@@ -385,7 +385,11 @@ function bindEvents() {
     card.addEventListener('click', (e) => {
       e.preventDefault();
       const presetKey = card.getAttribute('data-preset');
-      selectPreset(presetKey, true);
+      if (card.classList.contains('active')) {
+        deselectPreset();
+      } else {
+        selectPreset(presetKey, true);
+      }
     });
   });
 
@@ -394,7 +398,11 @@ function bindEvents() {
     card.addEventListener('click', (e) => {
       e.preventDefault();
       const presetKey = card.getAttribute('data-preset');
-      selectPreset(presetKey, true);
+      if (card.classList.contains('active')) {
+        deselectPreset();
+      } else {
+        selectPreset(presetKey, true);
+      }
     });
   });
 
@@ -451,6 +459,33 @@ function bindEvents() {
     });
   }
 }
+
+// Deselect Preset / Return to Empty Ready State
+window.deselectPreset = function() {
+  activePreset = null;
+  isLiveCall = false;
+
+  // Remove active styling from all cards
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.citizen-case-card').forEach(c => c.classList.remove('active'));
+
+  // Reset Citizen View to awaiting state
+  const awaitingCard = document.getElementById('citizenAwaitingCard');
+  const resultCard = document.getElementById('citizenResultCard');
+  if (awaitingCard) awaitingCard.classList.remove('hidden');
+  if (resultCard) resultCard.classList.add('hidden');
+
+  // Reset Backend View status
+  const statusBanner = document.getElementById('callStatusBanner');
+  const statusText = document.getElementById('callStatusText');
+  const callerName = document.getElementById('displayCallerName');
+  const noiseLevel = document.getElementById('callNoiseLevel');
+
+  if (statusText) statusText.innerText = "Ready for Telephonic Distress Call";
+  if (statusBanner) statusBanner.style.color = "var(--text-muted)";
+  if (callerName) callerName.innerText = "Citizen Telephonic Line Idle";
+  if (noiseLevel) noiseLevel.innerText = "0 dB (Clean)";
+};
 
 // Preset selection & processing
 window.selectPreset = async function(presetKey, runExecution = true) {
