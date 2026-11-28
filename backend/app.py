@@ -178,8 +178,11 @@ def translate_to_certified_english(transcript: str, detected_lang: str) -> str:
     """Translate regional Indian vernacular telephonic speech into Certified Thana English."""
     lower = transcript.lower().strip()
     
-    # Greetings & Common Phrases
-    if any(w in lower for w in ["70000", "70,000", "heroes dubbed", "poyeyi", "poyayi", "ee roju", "eeroju", "dubbed"]):
+    # Greetings & Common Telugu/Hindi Phrases
+    if any(w in lower for w in ["ఎలా ఉన్నారు", "బాగున్నారా", "నమస్కారం", "అందరూ", "ela unnaru", "bagunnara", "andaru"]):
+        return "Caller states: 'Greetings to everyone, how is everybody doing today?' (Casual friendly greeting / voice check)."
+
+    if any(w in lower for w in ["70000", "70,000", "poyeyi", "poyayi"]) and any(w in lower for w in ["ee roju", "eeroju", "account", "bank", "dabbu", "dabbulu", "heroes dubbed"]):
         return "Complainant states that today ₹70,000 was unauthorizedly deducted / stolen from their account."
 
     if "namaskaram" in lower or "namaste" in lower or "andar" in lower or "andhari" in lower:

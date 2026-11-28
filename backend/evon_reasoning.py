@@ -129,18 +129,25 @@ class EvonLegalReasoner:
         """Deep reasoning over the vernacular/code-mixed transcript."""
         lower_t = transcript.lower()
         
-        # Check for non-emergency casual greeting or voice test (e.g. "hi", "hello", "test")
-        non_emergency_words = ["hi", "hello", "hey", "test", "testing", "namaste", "halo", "thatsall", "that's all", "check", "hlo"]
+        # Check for non-emergency casual greeting or voice test (English, Hindi, Telugu)
+        non_emergency_words = [
+            "hi", "hello", "hey", "test", "testing", "namaste", "halo", "thatsall", "that's all", "check", "hlo",
+            "namaskaram", "ela unnaru", "bagunnara", "andaru", "eeroju", "meeru", "namaskar",
+            "ఎలా ఉన్నారు", "బాగున్నారా", "నమస్కారం", "అందరూ", "ఈరోజు", "మీరు", "नमस्ते", "कैसे हो", "हाल"
+        ]
         crime_keywords = [
             "arrest", "cbi", "police", "customs", "parcel", "money", "paise", "scam", "fraud", 
             "upi", "otp", "phishing", "threat", "dhamki", "kill", "chori", "trespass", "extort", 
-            "rob", "loot", "hack", "bank", "debit", "credit", "dahej", "violence", "job", "visa"
+            "rob", "loot", "hack", "bank", "debit", "credit", "dahej", "violence", "job", "visa",
+            "poyayi", "poyeyi", "poyindi", "dabbulu", "dabbu", "teesaru", "kottaru", "polam", "bhayapedithe",
+            "రुपए कट गए", "पैसे कट", "पैसे", "खाता", "డబ్బులు", "బ్యాంక్", "పోయాయి", "పోయెయి", "దొంగతనం"
         ]
         
         has_crime = any(w in lower_t for w in crime_keywords)
         is_casual = any(w in lower_t for w in non_emergency_words) and not has_crime
 
-        if is_casual or (len(lower_t.split()) <= 4 and not has_crime):
+        # If it's a casual greeting, or no crime words were found in the statement
+        if is_casual or not has_crime:
             if detected_lang == "en":
                 voice_reply = "Hello! Your voice is loud and clear. If you are experiencing cyber fraud, bank theft, or threats, please describe your issue and NyayaVaani will immediately assist you."
             elif detected_lang == "te":

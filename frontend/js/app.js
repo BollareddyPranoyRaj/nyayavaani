@@ -587,6 +587,11 @@ function updateDashboard(data) {
   if (complaintCode) complaintCode.innerText = `#${currentComplaintId}`;
   if (btnDownload) btnDownload.href = data.pdf_download_url;
 
+  const displayCallerName = document.getElementById('displayCallerName');
+  if (displayCallerName && isLiveCall) {
+    displayCallerName.innerText = "Live Citizen Caller (Verified Line)";
+  }
+
   // 5. Update Citizen View UI
   const awaitingCard = document.getElementById('citizenAwaitingCard');
   const resultCard = document.getElementById('citizenResultCard');
