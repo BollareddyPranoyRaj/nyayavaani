@@ -5,27 +5,28 @@ from pathlib import Path
 # Add project root to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from backend.evon_reasoning import evon_engine
+from backend.gemini_engine import gemini_engine
+from backend.legal_db import offline_bns_triage
 from backend.fir_generator import generate_official_fir_pdf
-from backend.gnani_client import gnani_client, PRESET_CASES
+from backend.presets import PRESET_CASES
 from fastapi.testclient import TestClient
 from backend.app import app
 
-def test_evon_reasoning():
-    print("Testing Evon Legal Reasoning...")
-    res = evon_engine.analyze_incident(
+def test_legal_reasoning():
+    print("Testing Legal Reasoning...")
+    res = offline_bns_triage(
         transcript=PRESET_CASES["case1_digital_arrest"]["transcript_codemix"],
         detected_lang="hi"
     )
     assert res["incident_type"] == "Cyber Impersonation & Digital Arrest Extortion"
     assert len(res["legal_sections"]) >= 3
     assert "Section 308(2) BNS 2023" in [s["section"] for s in res["legal_sections"]]
-    print("✓ Evon Reasoning tests passed.")
+    print("✓ Legal Reasoning tests passed.")
 
 def test_fir_pdf_generation():
-    print("Testing Official FIR PDF Generation...")
+    print("Testing Official FORM - IF1 FIR PDF Generation...")
     case = PRESET_CASES["case1_digital_arrest"]
-    res = evon_engine.analyze_incident(case["transcript_codemix"], detected_lang="hi")
+    res = offline_bns_triage(case["transcript_codemix"], detected_lang="hi")
     
     pdf_path = generate_official_fir_pdf(
         complaint_id="TEST-FIR-001",
@@ -49,6 +50,7 @@ def test_api_endpoints():
     res = client.get("/api/health")
     assert res.status_code == 200
     assert res.json()["status"] == "online"
+    assert res.json()["engine"] == "Google Gemini 2.5 Flash"
     
     # 2. Presets
     res = client.get("/api/presets")
@@ -71,7 +73,7 @@ def test_api_endpoints():
     print("✓ All API endpoint tests passed.")
 
 if __name__ == "__main__":
-    test_evon_reasoning()
+    test_legal_reasoning()
     test_fir_pdf_generation()
     test_api_endpoints()
     print("\n🎉 ALL TESTS PASSED SUCCESSFULLY! The system is rock-solid.")

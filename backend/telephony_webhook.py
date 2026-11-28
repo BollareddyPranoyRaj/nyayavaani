@@ -34,5 +34,5 @@ async def handle_process_recording(request: Request):
     return {
         "status": "received",
         "caller": caller_num,
-        "action": "dispatched_to_prisma_and_evon"
+        "action": "dispatched_to_gemini_legal_engine"
     }

@@ -797,7 +797,7 @@ function stopMicRecording() {
 
   const callStatusText = document.getElementById('callStatusText');
   const callStatusBanner = document.getElementById('callStatusBanner');
-  if (callStatusText) callStatusText.innerText = "Processing live audio with Gnani Models...";
+  if (callStatusText) callStatusText.innerText = "Analyzing live call with Gemini 2.5 Flash...";
   if (callStatusBanner) callStatusBanner.style.color = "#fbbf24";
 }
 

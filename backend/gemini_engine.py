@@ -1,9 +1,9 @@
 import json
 import logging
 import requests
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 from backend.config import settings
-from backend.evon_reasoning import evon_engine
+from backend.legal_db import offline_bns_triage
 
 logger = logging.getLogger("NyayaVaani.Gemini")
 
@@ -18,8 +18,8 @@ class GeminiLegalIntelligence:
     def analyze_incident(self, transcript: str, detected_lang: str = "te") -> Dict[str, Any]:
         """Process any Indian vernacular transcript with deep legal reasoning and verified BNS citations."""
         if not self.api_key:
-            logger.warning("No Gemini API key configured, falling back to local Evon engine.")
-            return evon_engine.analyze_incident(transcript, detected_lang)
+            logger.warning("No Gemini API key configured, using offline BNS legal triage.")
+            return offline_bns_triage(transcript, detected_lang)
 
         prompt = f"""You are NyayaVaani, India's premier AI Telephonic First-Responder and Legal Triage Officer for police stations and cyber cells under the Ministry of Home Affairs.
 You specialize in Bharatiya Nyaya Sanhita (BNS 2023), Bharatiya Nagarik Suraksha Sanhita (BNSS 2023), and the Information Technology Act 2000.
@@ -30,7 +30,7 @@ Speaker Language: "{detected_lang}"
 
 CRITICAL RULES:
 1. NON-EMERGENCY / GREETINGS:
-   If the speaker is just saying hello, asking how everyone is, doing a mic test, or casual chit-chat (e.g., "hi", "hello", "how are you", "ela unnaru", "bagunnara", "namaskaram", "kya haal hai"):
+   If the speaker is just saying hello, asking how everyone is, doing a mic test, or casual chit-chat (e.g., "hi", "hello", "how are you", "ela unnaru", "bagunnara", "namaskaram", "kya haal hai", "namaste"):
    - incident_type: "Voice Test / Non-Emergency Statement"
    - emergency_tier: "INFO (No Crime Reported)"
    - amount_at_stake: "₹0 (No Financial Loss)"
@@ -84,7 +84,6 @@ OUTPUT FORMAT: Return ONLY valid JSON with no markdown wrapping, matching these 
             res = requests.post(self.endpoint, json=payload, timeout=12)
             if res.status_code == 200:
                 raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                # Clean any stray markdown
                 if raw_text.startswith("```json"):
                     raw_text = raw_text[7:]
                 if raw_text.startswith("```"):
@@ -93,7 +92,6 @@ OUTPUT FORMAT: Return ONLY valid JSON with no markdown wrapping, matching these 
                     raw_text = raw_text[:-3]
                 data = json.loads(raw_text.strip())
                 
-                # Format response to match NyayaVaani pipeline structure
                 return {
                     "incident_type": data.get("incident_type", "Citizen Grievance"),
                     "emergency_tier": data.get("emergency_tier", "MEDIUM"),
@@ -110,9 +108,9 @@ OUTPUT FORMAT: Return ONLY valid JSON with no markdown wrapping, matching these 
                 }
             else:
                 logger.error(f"Gemini API returned {res.status_code}: {res.text}")
-                return evon_engine.analyze_incident(transcript, detected_lang)
+                return offline_bns_triage(transcript, detected_lang)
         except Exception as e:
-            logger.error(f"Error calling Gemini API: {e}", exc_info=True)
-            return evon_engine.analyze_incident(transcript, detected_lang)
+            logger.error(f"Error calling Gemini API: {e}")
+            return offline_bns_triage(transcript, detected_lang)
 
 gemini_engine = GeminiLegalIntelligence()
