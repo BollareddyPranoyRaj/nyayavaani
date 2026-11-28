@@ -1,26 +1,27 @@
-# ⚖️ NyayaVaani (न्यायवाणी / న్యాయవాణి)
-### AI Vernacular Telephonic Emergency FIR & Legal First-Responder for Bharat
+# ⚖️ NyayaVaani (న్యాయవాణి / न्यायवाणी)
+### AI Vernacular Telephonic Legal First-Responder & Xerox-Ready FIR Generator for Bharat
 
-> **Builder:** Bollareddy Pranoy Raj  
-> 📄 **[Scaler x Wispr Pitch Deck PDF (docs/BUILD_FOR_BHARAT_PITCH_DECK.pdf)](docs/BUILD_FOR_BHARAT_PITCH_DECK.pdf)** | **[1-Page Solution Pitch](SOLUTION_PITCH.md)** | **[Live Demo](https://nyayavaani-mify.onrender.com)**  
-> 🐳 **Zero-Config Docker Setup:** Run `docker compose up` to start instantly on port `8000` with zero API keys required.
+> **Developer:** Bollareddy Pranoy Raj  
+> 🌐 **Live Web Application:** [https://nyayavaani-mify.onrender.com](https://nyayavaani-mify.onrender.com)  
+> 📄 **Official Standards:** CCTNS FORM - IF1 (Integrated Form) under Section 173 BNSS (2023) & BNS (2023)
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
-[![Gnani Prisma](https://img.shields.io/badge/ASR-Gnani%20Prisma%20v3.0-blue)](https://gnani.ai)
-[![Gnani Evon](https://img.shields.io/badge/LLM-Gnani%20Evon%2030B-purple)](https://gnani.ai)
-[![Gnani Timbre](https://img.shields.io/badge/TTS-Gnani%20Timbre%20v3.0-green)](https://gnani.ai)
+[![Google Gemini](https://img.shields.io/badge/LLM-Google%20Gemini%202.5%20Flash-4285F4?logo=google)](https://ai.google.dev)
+[![Legal Framework](https://img.shields.io/badge/Legal%20Framework-BNS%20%26%20BNSS%202023-orange)](https://www.mha.gov.in)
+[![FIR Format](https://img.shields.io/badge/FIR%20Format-CCTNS%20FORM--IF1-darkgreen)](https://ncrb.gov.in)
+[![Languages](https://img.shields.io/badge/Languages-Telugu%20%7C%20Hindi%20%7C%20English-blue)]()
 [![License](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 
 ---
 
-## 🎯 The Crisis We Are Solving
-In India, over **95% of rural and Tier-2/3 citizens** face severe barriers when reporting crimes, extortion, or cyber frauds (such as the recent surge in *Digital Arrest* and *fake courier* scams):
-1. **The Telephony & Noise Challenge:** Emergency calls originate from noisy roads, bus stands, or farmland with auto-rickshaw horns, wind, and severe 8kHz mobile line compression.
-2. **The Code-Mixed Dialect Barrier:** Panicked citizens speak in frantic, code-mixed vernaculars (Hinglish, rural Telugu, Tanglish), which traditional English-centric models fail to transcribe.
-3. **The New Legal Complexity:** In 2024, India transitioned from the colonial IPC to the **Bharatiya Nyaya Sanhita (BNS 2023)** and **Bharatiya Nagarik Suraksha Sanhita (BNSS 2023)**. Citizens and desk officers struggle to accurately identify the newly enacted sections.
-4. **The "Golden Hour" Delay:** For financial cybercrimes, funds must be frozen within 2 to 3 hours. Delays in drafting formal police complaints lead to irreversible financial loss.
+## 🎯 The Problem We Solve
+In India, over **90% of rural and Tier-2/3 citizens** face severe hurdles when reporting crimes, extortion, or cyber frauds (such as *Digital Arrest*, *UPI refund scams*, or *farmland extortion*):
+1. **The Language & Drafting Barrier:** Citizens speak in regional mother tongues (Telugu, Hindi, rural dialects), while police FIRs and court records mandate formal legal English and accurate penal code citations.
+2. **The New Penal Code Transition (BNS 2023):** With India replacing the colonial IPC with the **Bharatiya Nyaya Sanhita (BNS 2023)** and **Bharatiya Nagarik Suraksha Sanhita (BNSS 2023)**, ordinary citizens do not know the newly enacted statutory sections.
+3. **Police Station (Thana) Friction:** Distressed citizens spend hours at police stations searching for someone to write their complaint. Hand-written informal letters often lack critical evidence details, resulting in delays.
+4. **Preventing Prank Spam:** Automated direct telephonic dispatch can flood police control rooms with fake calls and spam. 
 
-**NyayaVaani** turns any telephone or mobile line into an empathetic, instant, legal-grade first-responder that listens in the citizen's mother tongue, classifies offenses under BNS 2023, speaks back with calming guidance, and automatically outputs a legally certified Bilingual FIR dossier.
+**The NyayaVaani Solution:** An empathetic AI first-responder that listens to the citizen's voice in **Telugu, Hindi, or English**, accurately cites the newly enacted **BNS 2023 and IT Act sections**, translates the statement into certified legal English, and instantly generates an authentic, printout-ready **FORM - IF1 First Information Report PDF**. The citizen simply prints or photocopies (Xeroxes) this document and submits it directly to the local police station for immediate verification and signature.
 
 ---
 
@@ -28,125 +29,157 @@ In India, over **95% of rural and Tier-2/3 citizens** face severe barriers when 
 
 ```mermaid
 flowchart TD
-    A["📞 Citizen Telephonic Call (8kHz / Noisy Mobile Stream)"] --> B["🎙️ Gnani Prisma v3.0 (STT)"]
-    B -->|"Verbatim & Code-mixed Transcript (Hinglish / Telugu)"| C["🧠 Gnani Evon 30B (Legal Reasoning Engine)"]
+    A["📞 Citizen Telephonic Voice (Telugu / Hindi / English)"] --> B["🎙️ Web Speech Neural STT (te-IN / hi-IN / en-IN)"]
+    B -->|"Spoken Vernacular Statement"| C["🧠 Google Gemini 2.5 Flash Legal Reasoner"]
     
-    subgraph Evon_Reasoning ["Evon 30B Reasoning Core"]
-        C1["De-escalation & Empathy Assessment"]
-        C2["5 Ws Fact Extraction (Who, What, Amount, Channel)"]
-        C3["BNS 2023 & IT Act 2000 Statutory Mapping"]
-        C4["Golden Hour Triage & Emergency Directive"]
+    subgraph Legal_Core ["Legal Intelligence & Triage Engine"]
+        C1["Non-Emergency vs. Crime Triage"]
+        C2["Statutory Mapping (BNS 2023 & IT Act 2000)"]
+        C3["Certified Thana Legal English Translation"]
+        C4["Empathetic Native Voice Guidance Generation"]
+        C5["Offline Resilient BNS Knowledge Base (Fallback)"]
     end
     
-    C --> Evon_Reasoning
+    C --> Legal_Core
     
-    Evon_Reasoning --> D["🔊 Gnani Timbre v3.0 (Neural TTS)"]
-    D -->|"Empathetic Spoken Voice with Audio Tags <pauses>"| E["📱 Caller Telephonic Ear"]
+    Legal_Core --> D["🔊 Regional Neural Voice Assistant (TTS)"]
+    D -->|"Speaks Calming Legal Guidance Aloud"| E["📱 Citizen Cellular Line / Browser Speaker"]
     
-    Evon_Reasoning --> F["📄 BNSS Form 154 Bilingual FIR Generator"]
-    F --> G["🏛️ Stamped PDF Dossier (Dispatched to Thana & 1930 Portal)"]
+    Legal_Core --> F["📄 Official CCTNS FORM - IF1 Generator"]
+    F -->|"Google Noto Sans Unicode Fonts (Telugu & Devanagari)"| G["🏛️ Xerox-Ready Official Police FIR PDF (Sec 173 BNSS)"]
+    G --> H["👮 Local Police Station Submission & Physical Verification"]
 ```
 
 ---
 
-## 🌟 How Gnani AI Models Power NyayaVaani
+## 🌟 Key Capabilities
 
-| Gnani Model | Role in NyayaVaani | Key Technical Advantage |
-|---|---|---|
-| **Prisma v3.0** | Automatic Speech Recognition (STT) | Auto language detection (`indic-auto`), seamless handling of code-mixed dialects (`codemix` mode), and extreme robustness against 8kHz telephonic line static & street noise. |
-| **Evon 30B** | Legal Triage & Statutory Reasoning | Deep comprehension of Indian judicial context, mapping criminal events to exact **BNS 2023 sections** (Sec 308, 318, 319, 351) and IT Act 2000 (Sec 66D). |
-| **Timbre v3.0** | Real-time Neural Voice Synthesis (TTS) | Regional voice personas (`Nalini` for Hindi, `Kavya` for Telugu), ultra-low latency, and natural audio tags (`<pauses>`) for calming traumatized victims. |
+### 1. High-Precision Multilingual Voice Triage
+- 1-tap language switching for **Telugu (`te-IN`)**, **हिन्दी (`hi-IN`)**, and **English (`en-IN`)**.
+- Filtered casual greetings and voice tests (e.g. *"ఈరోజు ఎలా ఉన్నారు అందరూ"* or *"नमस्ते कैसे हैं"*) to prevent false crime classifications.
 
----
+### 2. State-of-the-Art Legal Reasoning (Google Gemini 2.5 Flash)
+- Analyzes unstructured, panicked citizen voice statements in real-time.
+- Cites statutory provisions, maximum imprisonment penalties, and incident-specific justifications under **Bharatiya Nyaya Sanhita (BNS 2023)** and the **IT Act 2000**.
+- Supported legal domains:
+  - **Financial Cyber Fraud:** Sec 318(4) BNS, Sec 66C & 66D IT Act, Sec 316(2) BNS.
+  - **Digital Arrest Extortion:** Sec 308(2) BNS, Sec 204 BNS, Sec 318(4) BNS, Sec 66D IT Act.
+  - **Theft & House Burglary:** Sec 303(2) BNS, Sec 305 BNS, Sec 331(4) BNS.
+  - **Farmland Encroachment & Trespass:** Sec 329(3) BNS, Sec 351(3) BNS, Sec 324(4) BNS.
+  - **Assault & Grievous Hurt:** Sec 115(2) BNS, Sec 117(2) BNS, Sec 126(2) BNS.
+  - **Domestic Cruelty & Women Safety:** Sec 85 BNS, Sec 74 BNS, Sec 79 BNS.
+  - **Hit & Run / Rash Driving:** Sec 106(2) BNS, Sec 106(1) BNS, Sec 281 BNS.
+  - **Job & Visa Forgery:** Sec 318(4) BNS, Sec 336(3) BNS, Sec 340(2) BNS.
 
-## 🏆 Hackathon Award Categories Alignment
+### 3. Authentic Police FIR Standard (FORM - IF1)
+- Redesigned to strictly match the official Indian Police **FORM - IF1 (Integrated Form) First Information Report (Under Section 173 BNSS)**.
+- Features all 13 official numbered clauses:
+  1. District, P.S., Year, FIR No., Date.
+  2. Acts & Sections (BNS 2023 & IT Act).
+  3. Occurrence of Offence & General Diary (GD) Reference.
+  4. Type of Information (Telephonic Oral Deposition).
+  5. Place of Occurrence.
+  6. Complainant Details (Carrier-verified).
+  7. Accused / Suspect Particulars.
+  8. Reason for Delay (Nil - Real-time).
+  9. Property Stolen & Total Value.
+  12. First Information Contents (Certified Telephonic Deposition - Bilingual Vernacular + Legal English).
+  13. Action Taken (Sec 173 BNSS Registration & Sec 94 BNSS Freezing).
+  - Physical signature blocks for both Complainant and Station House Officer (SHO).
 
-NyayaVaani was engineered to excel across the challenge's criteria:
-- **Regional Languages & Code-Mixed Voice:** Full native support for Hindi, Telugu, Tamil, Kannada, and Hinglish.
-- **Noisy Telephonic Audio:** Tested and optimized for 8kHz narrow-band mobile codecs with heavy ambient background decibels.
-- **Real-World Impact:** Protects vulnerable citizens, farmers, and students against cyber fraud and physical harassment during the critical Golden Hour.
-- **Creativity:** Translates complex legal reform (BNS 2023) into accessible vernacular voice automation.
-- **Best 60-Second Demo:** High-voltage interactive UI with live waveform visualizer, 1-click test scenarios, and real-time FIR generation.
+### 4. Zero-Missing-Glyph Indic Typography
+- Bundles Google **Noto Sans Telugu** and **Noto Sans Devanagari** Unicode fonts.
+- Spoken vernacular statements render natively in crisp, clear Indic script on the generated PDF without square missing glyphs (`■■■■`).
 
 ---
 
 ## 🚀 Quickstart Guide
 
-### 1. One-Command Docker Launch (Recommended)
-NyayaVaani includes a complete Docker Compose setup. It runs out of the box with zero secret keys:
-```bash
-docker compose up
-```
-Open your browser at: **`http://localhost:8000`**
-
-### 2. Local Python Launch (Alternative)
+### 1. Local Python Setup
 ```bash
 git clone https://github.com/BollareddyPranoyRaj/nyayavaani.git
 cd nyayavaani
-./run.sh
-```
 
-*(Or manually:)*
-```bash
+# Create virtual environment
 python3 -m venv venv
 source venv/bin/activate
+
+# Install requirements
 pip install -r requirements.txt
+
+# Start FastAPI server
 uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
 ```
+Open **`http://localhost:8000`** in your browser.
 
-Open your browser at: **`http://localhost:8000`**
+### 2. Environment Variables (.env)
+Create a `.env` file in the root directory:
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+### 3. Docker Launch
+```bash
+docker compose up
+```
 
 ---
 
-## 🧪 Testing the Live Application
+## 🧪 Testing the System
 
-1. **1-Click Hackathon Presets:**
-   - **Case 1: Digital Arrest Scam** (Hinglish, street traffic noise, ₹85,000 extortion).
-   - **Case 2: Telugu Farmland Threat** (Rural Telugu, tractor/wind background, criminal intimidation).
-   - **Case 3: UPI Cashback Phishing** (College student, immediate banking freeze).
-2. **Live Microphone Mode:**
-   - Click **"Live Mic Call"** to speak your own statement in Hindi, English, or Telugu.
-3. **Download PDF FIR:**
-   - Click **"Download Official PDF FIR"** to inspect the generated, legally formatted complaint dossier.
-
-To run automated unit & integration tests:
+Run the comprehensive unit and integration test suite:
 ```bash
 source venv/bin/activate
 python tests/test_system.py
 ```
 
+Expected output:
+```
+Testing Legal Reasoning...
+✓ Legal Reasoning tests passed.
+Testing Official FORM - IF1 FIR PDF Generation...
+✓ PDF generated successfully (size: ~19.5 KB).
+Testing FastAPI Endpoints...
+✓ All API endpoint tests passed.
+
+🎉 ALL TESTS PASSED SUCCESSFULLY! The system is rock-solid.
+```
+
 ---
 
-## 📂 Project Directory Structure
+## 📂 Project Structure
 
 ```
 nyayavaani/
 ├── backend/
-│   ├── app.py               # FastAPI server, endpoints & routes
-│   ├── config.py            # Environment settings & model parameters
-│   ├── gnani_client.py      # Gnani Prisma STT & Timbre TTS client (+ simulator)
-│   ├── evon_reasoning.py    # Evon 30B reasoning & BNS 2023 statutory mapping
-│   ├── fir_generator.py     # Legal PDF FIR generator using ReportLab
-│   └── audio_processor.py   # Telephony filters & 8kHz audio simulation
+│   ├── app.py                   # FastAPI application & REST endpoints
+│   ├── config.py                # Environment and path configurations
+│   ├── gemini_engine.py         # Google Gemini 2.5 Flash legal reasoning engine
+│   ├── legal_db.py              # BNS 2023 & IT Act 2000 statutory database & offline triage
+│   ├── presets.py               # Pre-loaded realistic telephonic case scenarios
+│   ├── fir_generator.py         # CCTNS FORM - IF1 police PDF generator (ReportLab)
+│   ├── fonts/                   # Bundled Unicode Indic fonts (Telugu & Devanagari)
+│   │   ├── NotoSansTelugu-Regular.ttf
+│   │   └── NotoSansDevanagari-Regular.ttf
+│   ├── jurisdiction_engine.py   # Pin code and jurisdictional Thana router
+│   └── telephony_webhook.py     # Webhook handlers for incoming telephonic calls
 ├── frontend/
-│   ├── index.html           # Tactical emergency dispatch UI
-│   ├── css/style.css        # Dark-mode command-center design system
-│   └── js/app.js            # Real-time state, waveform visualizer & audio recorder
-├── demo_kit/
-│   ├── 60_SECOND_VIDEO_SCRIPT.md  # Second-by-second demo video blueprint
-│   ├── LINKEDIN_LAUNCH_POST.md    # Engagement-optimized post copy
-│   └── X_TWITTER_THREAD.md        # Social launch thread
+│   ├── index.html               # Dual-mode Citizen & Police Thana Dashboard
+│   ├── css/
+│   │   └── style.css            # Responsive layout & theme styles
+│   └── js/
+│       └── app.js               # Web Speech STT, regional voice TTS & UI logic
+├── generated_firs/              # Generated official police FIR PDFs
 ├── tests/
-│   └── test_system.py       # Automated integration test suite
-├── requirements.txt         # Core dependencies
-├── run.sh                   # One-click start script
-└── README.md                # Project documentation
+│   └── test_system.py           # End-to-end verification tests
+├── Dockerfile                   # Production container definition
+├── docker-compose.yml           # Local container orchestration
+├── Procfile                     # Cloud deployment configuration
+└── requirements.txt             # Python dependencies
 ```
 
 ---
 
-## 👥 Authors
-- **Bollareddy Pranoy Raj** (Primary Registrant)
-- **Co-Builder & Teammate**
-
-*Built with ❤️ for the Great Indian AI Internship Challenge powered by Gnani.ai.*
+## 📜 License
+This project is open-source and licensed under the [MIT License](LICENSE).
