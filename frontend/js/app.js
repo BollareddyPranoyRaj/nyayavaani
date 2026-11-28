@@ -834,17 +834,76 @@ async function uploadRecordedAudio() {
   }
 }
 
-// Play synthesized TTS guidance
+// Play synthesized natural voice guidance in citizen's native language (Telugu / Hindi / English)
 window.playTTSGuidance = function() {
-  const audio = new Audio('/api/audio/tts-sample');
-  audio.play().catch(e => {
-    console.log("Audio autoplay prevented or sample loaded, falling back to speech synthesis:", e);
-    const previewEl = document.getElementById('ttsPreviewText');
-    if (previewEl && 'speechSynthesis' in window) {
-      const text = previewEl.innerText.replace(/"/g, '').replace(/<[^>]+>/g, '');
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
+  if (!('speechSynthesis' in window)) {
+    alert("Speech synthesis is not supported on this browser.");
+    return;
+  }
+
+  // If already speaking, toggle stop
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    updateGuidanceBtn(false);
+    return;
+  }
+
+  // Grab the actual guidance text from Citizen Card or Backend Panel
+  const citizenQuote = document.getElementById('citizenAudioQuote');
+  const previewEl = document.getElementById('ttsPreviewText');
+  let textToSpeak = "";
+
+  if (citizenQuote && citizenQuote.innerText.trim()) {
+    textToSpeak = citizenQuote.innerText.trim();
+  } else if (previewEl && previewEl.innerText.trim()) {
+    textToSpeak = previewEl.innerText.trim();
+  }
+
+  textToSpeak = textToSpeak.replace(/"/g, '').replace(/<[^>]+>/g, '').trim();
+  if (!textToSpeak || textToSpeak === 'Waiting for call analysis...') {
+    textToSpeak = "మీ ఫిర్యాదు నమోదు చేయబడింది. దయచేసి ప్రశాంతంగా ఉండండి, మేము మీకు తక్షణ న్యాయ సహాయం అందిస్తాము.";
+  }
+
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(textToSpeak);
+
+  // Auto-detect script to select correct regional language
+  if (/[\u0C00-\u0C7F]/.test(textToSpeak)) {
+    utter.lang = 'te-IN'; // Telugu
+  } else if (/[\u0900-\u097F]/.test(textToSpeak)) {
+    utter.lang = 'hi-IN'; // Hindi
+  } else if (/[\u0B80-\u0BFF]/.test(textToSpeak)) {
+    utter.lang = 'ta-IN'; // Tamil
+  } else {
+    utter.lang = 'en-IN'; // Indian English
+  }
+
+  // Match best regional voice available on system
+  const voices = window.speechSynthesis.getVoices();
+  const langPrefix = utter.lang.split('-')[0];
+  const matchingVoice = voices.find(v => v.lang === utter.lang || v.lang.startsWith(langPrefix));
+  if (matchingVoice) utter.voice = matchingVoice;
+
+  utter.rate = 0.92; // Empathetic, clear cadence
+  utter.pitch = 1.0;
+
+  utter.onstart = () => updateGuidanceBtn(true);
+  utter.onend = () => updateGuidanceBtn(false);
+  utter.onerror = () => updateGuidanceBtn(false);
+
+  window.speechSynthesis.speak(utter);
+};
+
+function updateGuidanceBtn(isSpeaking) {
+  const btns = document.querySelectorAll('.btn-listen-guidance, .btn-audio-play');
+  btns.forEach(b => {
+    if (isSpeaking) {
+      b.innerHTML = '<i data-lucide="volume-2"></i> Speaking Guidance... (Tap to Pause)';
+      b.style.borderColor = '#047857';
+    } else {
+      b.innerHTML = '<i data-lucide="play"></i> Listen to Guidance';
+      b.style.borderColor = '';
     }
   });
-};
+  try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+}
