@@ -1564,3 +1564,182 @@ canvas#waveformCanvas {
     padding-bottom: 20px;
   }
 }
+
+/* Mobile & Small Screen Optimization */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 8px 10px;
+  }
+
+  .top-nav {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-badge i {
+    width: 18px;
+    height: 18px;
+  }
+
+  .brand-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .brand-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .brand-title-row h1 {
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .indic-script {
+    font-size: 0.8rem;
+    display: inline;
+  }
+
+  .live-pill {
+    font-size: 0.58rem;
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+
+  .brand-subtitle {
+    display: none; /* Hide verbose subtitle on mobile */
+  }
+
+  .nav-right-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .citizen-helpline-pill {
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .view-mode-toggle {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .view-toggle-btn {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
+  .view-toggle-btn i {
+    width: 13px;
+    height: 13px;
+  }
+
+  .citizen-hero-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .citizen-mic-side {
+    padding: 8px 4px 16px 4px;
+  }
+
+  .citizen-mic-heading {
+    font-size: 1.2rem;
+  }
+
+  .citizen-mic-subtext {
+    font-size: 0.78rem;
+    margin-bottom: 14px;
+  }
+
+  .btn-citizen-mic {
+    padding: 14px 22px;
+    font-size: 0.95rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .citizen-cases-header {
+    font-size: 0.75rem;
+  }
+
+  .citizen-case-card {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .case-emoji-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1.2rem;
+  }
+
+  .case-info h5 {
+    font-size: 0.85rem;
+  }
+
+  .case-info p {
+    font-size: 0.7rem;
+  }
+
+  .citizen-result-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .result-card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .btn-citizen-download {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.88rem;
+    padding: 10px 14px;
+  }
+
+  .citizen-bottom-switch-link {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .btn-inline-switch {
+    justify-content: center;
+  }
+}
