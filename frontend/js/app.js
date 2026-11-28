@@ -11,16 +11,15 @@ if (window.location.hostname === '0.0.0.0') {
 (function initGreetingsPreloader() {
   const greetings = [
     'Hello',
-    'नमस्ते',          // Hindi
     'నమస్కారం',       // Telugu
+    'नमस्ते',          // Hindi
     'வணக்கம்',         // Tamil
     'ನಮಸ್ಕಾರ',        // Kannada
     'नमस्कार',         // Marathi
     'নমস্কার',         // Bengali
     'નમસ્તે',          // Gujarati
     'ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ',    // Punjabi
-    'നമസ്കാരം',       // Malayalam
-    'न्यायवाणी • NyayaVaani'
+    'NyayaVaani • न्यायवाणी'
   ];
 
   let index = 0;
@@ -53,24 +52,29 @@ if (window.location.hostname === '0.0.0.0') {
     container.addEventListener('click', dismissPreloader);
 
     function changeGreeting() {
+      if (index >= greetings.length) {
+        dismissPreloader();
+        return;
+      }
       textEl.style.opacity = '0';
       textEl.style.transform = 'translateY(4px)';
       setTimeout(() => {
-        textEl.textContent = greetings[index];
-        textEl.style.opacity = '1';
-        textEl.style.transform = 'translateY(0)';
-        index = (index + 1) % greetings.length;
-      }, 110);
+        if (index < greetings.length) {
+          textEl.textContent = greetings[index];
+          textEl.style.opacity = '1';
+          textEl.style.transform = 'translateY(0)';
+          index++;
+          if (index >= greetings.length) {
+            // Once the final title displays, pause 350ms then slide up
+            setTimeout(dismissPreloader, 350);
+          }
+        }
+      }, 90);
     }
 
+    // Play each Indian greeting once without looping
     changeGreeting();
-    // Rapid cycling: fast skipped every 220ms
-    intervalId = setInterval(changeGreeting, 220);
-
-    // After cycling through greetings (~2.5s total), slide up smoothly
-    setTimeout(() => {
-      dismissPreloader();
-    }, 2500);
+    intervalId = setInterval(changeGreeting, 210);
   }
 
   if (document.readyState === 'loading') {
