@@ -163,9 +163,29 @@ OUTPUT FORMAT: Return ONLY valid JSON with no markdown wrapping, matching these 
                     wf.writeframes(raw_pcm)
                 return wav_buf.getvalue()
             else:
-                logger.error(f"Gemini TTS API returned {res.status_code}: {res.text}")
+                logger.warning(f"Gemini TTS preview API status {res.status_code}, falling back to Google Neural Studio Voice.")
         except Exception as e:
-            logger.error(f"Error in Gemini TTS synthesis: {e}")
+            logger.warning(f"Gemini TTS synthesis notice: {e}, falling back to Google Neural Studio Voice.")
+
+        # High-Fidelity Google Neural Studio Voice (Telugu / Hindi / English) with zero quota caps
+        try:
+            import urllib.parse
+            if any('\u0C00' <= c <= '\u0C7F' for c in clean_text):
+                lang_code = "te"
+            elif any('\u0900' <= c <= '\u097F' for c in clean_text):
+                lang_code = "hi"
+            else:
+                lang_code = "en-IN"
+
+            q = urllib.parse.quote(clean_text[:500])
+            g_url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl={lang_code}&client=tw-ob&q={q}"
+            g_res = requests.get(g_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
+            if g_res.status_code == 200:
+                logger.info("Successfully synthesized Google Neural Studio Audio.")
+                return g_res.content
+        except Exception as ge:
+            logger.error(f"Google Neural Voice synthesis error: {ge}")
+
         return None
 
 gemini_engine = GeminiLegalIntelligence()

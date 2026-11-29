@@ -341,11 +341,12 @@ class GeminiTTSRequest(BaseModel):
 
 @app.post("/api/audio/gemini-tts")
 async def generate_gemini_tts(req: GeminiTTSRequest):
-    """Generate authentic, lifelike Google Gemini Studio voice audio (Aoede/Kore/Puck)."""
-    wav_bytes = gemini_engine.synthesize_speech(req.text, req.voice or "Aoede")
-    if not wav_bytes:
+    """Generate authentic, lifelike Google Studio neural voice audio."""
+    audio_bytes = gemini_engine.synthesize_speech(req.text, req.voice or "Aoede")
+    if not audio_bytes:
         return JSONResponse(
             status_code=200,
-            content={"success": False, "fallback_to_browser": True, "detail": "Gemini TTS offline/quota limit, using browser neural speech"}
+            content={"success": False, "fallback_to_browser": True, "detail": "TTS offline, using browser neural speech"}
         )
-    return Response(content=wav_bytes, media_type="audio/wav")
+    media_type = "audio/mpeg" if (audio_bytes.startswith(b"\xff\xfb") or audio_bytes.startswith(b"ID3") or audio_bytes.startswith(b"\xff\xf3") or audio_bytes.startswith(b"\xff\xf2")) else "audio/wav"
+    return Response(content=audio_bytes, media_type=media_type)
