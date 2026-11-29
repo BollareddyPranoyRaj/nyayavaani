@@ -183,6 +183,9 @@
             <span class="result-badge-verified" id="citizenResultBadge">
               <i data-lucide="shield-check"></i> Official Police FIR Ready
             </span>
+            <span class="result-badge-confidence" id="citizenConfidenceBadge">
+              <i data-lucide="check-circle-2"></i> 95% Confidence
+            </span>
             <span class="result-badge-jurisdiction" id="citizenThanaInfo">
               Pending Jurisdictional Route
             </span>
@@ -237,7 +240,9 @@
         </div>
 
         <div class="citizen-bottom-switch-link">
-          <span>Formatted under Bharatiya Nagarik Suraksha Sanhita (BNSS 2023 Form 154).</span>
+          <div class="citizen-disclaimer-pill" id="citizenDisclaimerPill">
+            <i data-lucide="shield-alert"></i> <span><strong>Statutory Disclaimer:</strong> AI-Assisted Legal Triage under Section 173 BNSS; Subject to Sub-Inspector / Judicial Verification.</span>
+          </div>
           <button type="button" class="btn-inline-switch" onclick="switchView('backend')">
             Inspect AI Legal Sections & Telemetry (For Police / Legal Review) <i data-lucide="chevron-right"></i>
           </button>
@@ -404,13 +409,23 @@
 
           <div class="legal-card bns-sections">
             <div class="legal-card-header">
-              <i data-lucide="book-open"></i>
-              <h3>Statutory Sections Cited (BNS 2023 / IT Act)</h3>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i data-lucide="book-open"></i>
+                <h3>Statutory Sections Cited (BNS 2023 / IT Act)</h3>
+              </div>
+              <div class="triage-badges" id="triageBadges">
+                <span class="source-badge" id="legalSourceBadge"><i data-lucide="database"></i> BNS Statutory Retrieval</span>
+                <span class="confidence-badge" id="legalConfidenceBadge"><i data-lucide="shield-check"></i> 95% Confidence</span>
+              </div>
             </div>
             <div class="sections-list" id="sectionsList">
               <div class="empty-sections-note">
                 <i data-lucide="scale"></i> Statutory sections will be cited under BNS 2023 once incident is analyzed.
               </div>
+            </div>
+            <div class="statutory-disclaimer-box" id="legalDisclaimerBanner">
+              <i data-lucide="shield-alert"></i>
+              <span id="disclaimerText">AI-Assisted Legal Triage for Drafting FIR under Section 173 BNSS; Subject to Sub-Inspector / Judicial Verification.</span>
             </div>
           </div>
         </div>

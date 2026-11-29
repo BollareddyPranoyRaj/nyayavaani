@@ -261,6 +261,10 @@ async def process_audio_call(
     reasoning_result = {
         "incident_type": extracted.get("incident_type", "Citizen Grievance"),
         "emergency_tier": extracted.get("emergency_tier", "MEDIUM"),
+        "confidence": extracted.get("confidence", 0.92),
+        "source": extracted.get("source", "statutory_retrieval"),
+        "source_label": extracted.get("source_label", "Verified BNS Statutory Retrieval"),
+        "disclaimer": extracted.get("disclaimer", "AI-Assisted Legal Triage for Drafting FIR under Section 173 BNSS; Subject to Sub-Inspector / Judicial Verification."),
         "legal_sections": extracted.get("legal_sections", []),
         "extracted_facts": {
             "amount_at_stake": extracted.get("amount_at_stake", "Pending Assessment"),

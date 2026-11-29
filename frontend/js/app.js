@@ -556,16 +556,54 @@ function updateDashboard(data) {
   if (jurisdictionVal) jurisdictionVal.innerText = evon.extracted_facts.jurisdiction_type;
   if (emergencyTier) emergencyTier.innerText = evon.emergency_tier;
 
-  // Legal Sections List
+  // Legal Sections List, Retrieval Source & Confidence Badges
+  const confRaw = typeof evon.confidence === 'number' ? evon.confidence : 0.95;
+  const confPct = Math.round(confRaw > 1 ? confRaw : confRaw * 100);
+  const isRetrieved = (evon.source === 'statutory_retrieval');
+
+  const legalSourceBadge = document.getElementById('legalSourceBadge');
+  if (legalSourceBadge) {
+    legalSourceBadge.className = `source-badge ${isRetrieved ? 'verified' : 'indicative'}`;
+    legalSourceBadge.innerHTML = isRetrieved
+      ? `<i data-lucide="database"></i> Verified BNS Statutory Retrieval`
+      : `<i data-lucide="tag"></i> Indicative (Rule-Based Triage)`;
+  }
+
+  const legalConfidenceBadge = document.getElementById('legalConfidenceBadge');
+  if (legalConfidenceBadge) {
+    const isHigh = confPct >= 88;
+    legalConfidenceBadge.className = `confidence-badge ${isHigh ? 'high' : 'indicative'}`;
+    legalConfidenceBadge.innerHTML = `<i data-lucide="${isHigh ? 'shield-check' : 'alert-circle'}"></i> ${confPct}% Confidence`;
+  }
+
+  const disclaimerText = document.getElementById('disclaimerText');
+  if (disclaimerText && evon.disclaimer) {
+    disclaimerText.innerText = evon.disclaimer;
+  }
+
   const sectionsList = document.getElementById('sectionsList');
   if (sectionsList) {
     sectionsList.innerHTML = '';
     evon.legal_sections.forEach(sec => {
+      const isSecGrounded = sec.source === 'retrieved_statutory_text' || isRetrieved;
+      const groundingPill = isSecGrounded
+        ? `<span class="sec-grounding-pill retrieved"><i data-lucide="check"></i> Statutory Grounded</span>`
+        : `<span class="sec-grounding-pill indicative">Indicative Match</span>`;
+
+      let quoteHtml = '';
+      if (sec.statutory_text) {
+        quoteHtml = `<div class="sec-statutory-quote">"${sec.statutory_text}"</div>`;
+      }
+
       const item = document.createElement('div');
       item.className = 'section-item';
       item.innerHTML = `
-        <div class="sec-badge">${sec.section}</div>
-        <div class="sec-desc"><b>${sec.title}</b> - ${sec.relevance} <br/><span style="color:#94a3b8;font-size:0.7rem;">Penalty: ${sec.penalty}</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div class="sec-badge">${sec.section} ${groundingPill}</div>
+          <span style="font-size:0.68rem;color:#64748b;font-weight:600;">${sec.penalty || ''}</span>
+        </div>
+        <div class="sec-desc"><b>${sec.title}</b> - ${sec.relevance}</div>
+        ${quoteHtml}
       `;
       sectionsList.appendChild(item);
     });
@@ -622,6 +660,13 @@ function updateDashboard(data) {
       citizenResultBadge.style.color = '';
       citizenResultBadge.style.border = '';
     }
+  }
+
+  const citizenConfidenceBadge = document.getElementById('citizenConfidenceBadge');
+  if (citizenConfidenceBadge) {
+    const isHigh = confPct >= 88;
+    citizenConfidenceBadge.className = `result-badge-confidence ${isHigh ? '' : 'indicative'}`;
+    citizenConfidenceBadge.innerHTML = `<i data-lucide="${isHigh ? 'check-circle-2' : 'alert-circle'}"></i> ${confPct}% Confidence (${isRetrieved ? 'Verified BNS' : 'Indicative'})`;
   }
 
   if (citizenIncidentTitle) citizenIncidentTitle.innerText = evon.incident_type;

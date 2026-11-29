@@ -949,6 +949,151 @@ canvas#waveformCanvas {
   line-height: 1.4;
 }
 
+/* Triage Badges & Confidence Pill */
+.triage-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.source-badge.verified {
+  background: #ECFDF5;
+  color: #065F46;
+  border-color: #A7F3D0;
+}
+
+.source-badge.indicative {
+  background: #FFFBEB;
+  color: #92400E;
+  border-color: #FDE68A;
+}
+
+.confidence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+}
+
+.confidence-badge.high {
+  background: #ECFDF5;
+  color: #065F46;
+  border-color: #6EE7B7;
+}
+
+.confidence-badge.indicative {
+  background: #FFFBEB;
+  color: #B45309;
+  border-color: #FCD34D;
+}
+
+.sec-grounding-pill {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.sec-grounding-pill.retrieved {
+  background: #E0E7FF;
+  color: #3730A3;
+}
+
+.sec-grounding-pill.indicative {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.sec-statutory-quote {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: #F8FAFC;
+  border-left: 2px solid #CBD5E1;
+  font-size: 0.72rem;
+  font-style: italic;
+  color: #475569;
+  border-radius: 0 4px 4px 0;
+  line-height: 1.35;
+}
+
+.statutory-disclaimer-box {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.statutory-disclaimer-box i {
+  color: #D97706;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.result-badge-confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.result-badge-confidence.indicative {
+  background: #FFFBEB;
+  color: #92400E;
+  border-color: #FDE68A;
+}
+
+.citizen-disclaimer-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.73rem;
+  color: #64748B;
+  background: #F1F5F9;
+  padding: 5px 12px;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+
+.citizen-disclaimer-pill i {
+  color: #D97706;
+}
+
 /* FIR Action Card (Sovereign Blue & Emerald on paper) */
 .fir-action-card {
   background: linear-gradient(135deg, #0F2B48, #163B61);

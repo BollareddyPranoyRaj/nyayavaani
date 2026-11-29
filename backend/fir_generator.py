@@ -378,7 +378,11 @@ def generate_official_fir_pdf(
                               f"<font size='8'>• Case registered under Section 173(1) of Bharatiya Nagarik Suraksha Sanhita (BNSS 2023).<br/>"
                               f"• Emergency Golden Hour Account Freezing Notice prepared under Sec 94 BNSS / 1930 Cyber Cell.<br/>"
                               f"• Official transmission logged and dispatched to Jurisdictional Station House Officer.</font>", narrative_style))
-    elements.append(Spacer(1, 10))
+    elements.append(Spacer(1, 6))
+
+    # Statutory Verification Disclaimer
+    elements.append(Paragraph("<font size='7' color='#4a5568'><b>Mandatory Verification Disclaimer:</b> AI-Assisted Legal Triage generated for First Information Drafting under Section 173 BNSS 2023; Subject to Sub-Inspector / Judicial Officer Verification before formal charge-framing.</font>", narrative_style))
+    elements.append(Spacer(1, 8))
 
     # Signatures Table (Exact authentic police form bottom layout)
     sig_row = [

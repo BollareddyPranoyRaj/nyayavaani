@@ -21,6 +21,9 @@ def test_legal_reasoning():
     assert res["incident_type"] == "Cyber Impersonation & Digital Arrest Extortion"
     assert len(res["legal_sections"]) >= 3
     assert "Section 308(2) BNS 2023" in [s["section"] for s in res["legal_sections"]]
+    assert res["source"] == "indicative_keyword_system"
+    assert "confidence" in res and res["confidence"] > 0.7
+    assert "Section 173 BNSS" in res["disclaimer"]
     print("✓ Legal Reasoning tests passed.")
 
 def test_fir_pdf_generation():
