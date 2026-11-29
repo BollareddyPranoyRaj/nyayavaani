@@ -913,6 +913,21 @@ def offline_bns_triage(transcript: str, detected_lang: str = "te") -> Dict[str, 
     else:
         amount = "Pending Assessment"
 
+    # Certified legal English translation for thana record
+    ENGLISH_CATEGORY_TRANSLATIONS = {
+        "financial_cyber_fraud": f"Complainant states unauthorized deduction/theft of funds ({amount}) from their bank account via cyber/digital channel. Complainant states transaction UTR reference will be provided for official account freeze.",
+        "digital_arrest_scam": "Complainant reports cyber extortion and coercive intimidation by unknown actors falsely impersonating law enforcement/CBI officers via video call.",
+        "farmland_trespass_extortion": "Complainant reports criminal trespass into agricultural land by unauthorized individuals with machinery and weapons, attempting unlawful encroachment.",
+        "theft_burglary": f"Complainant reports lurking house-trespass and theft of valuable property ({amount}) from residential dwelling.",
+        "assault_physical_violence": "Complainant reports being physically attacked and assaulted, sustaining bodily injury requiring medical intervention.",
+        "criminal_intimidation_threats": "Complainant reports receiving direct threats to their life and personal safety from accused persons.",
+        "women_safety_domestic": "Complainant reports marital cruelty and domestic harassment driven by unlawful demands.",
+        "road_accident_hit_run": "Complainant reports rash and negligent vehicle collision on a public road where the driver fled the scene without reporting.",
+        "fake_job_visa_forgery": "Complainant reports employment fraud involving counterfeit offer letters and forged documents.",
+        "robbery_snatching": "Complainant reports armed snatching and robbery of personal belongings on a public way under threat of violence."
+    }
+    cert_english = ENGLISH_CATEGORY_TRANSLATIONS.get(best_match_key, f"Complainant reports commission of cognizable offence: {matched['incident_type']}.")
+
     # Empathic guidance text in speaker's vernacular
     if detected_lang.startswith("te"):
         voice_script = f"దయచేసి ప్రశాంతంగా ఉండండి. మీ సమస్యను అర్థం చేసుకున్నాము. మీ ఫిర్యాదు భారతీయ న్యాయ సంహిత (BNS 2023) కింద నమోదు చేయబడింది మరియు రక్షణ చర్యలు ప్రారంభమయ్యాయి."
@@ -934,7 +949,7 @@ def offline_bns_triage(transcript: str, detected_lang: str = "te") -> Dict[str, 
             "jurisdiction_type": matched["jurisdiction_type"],
             "suspect_channel": "Direct Cellular / Voice Channel"
         },
-        "transcript_en": transcript,
+        "transcript_en": cert_english,
         "timbre_voice_script": voice_script,
         "action_taken": "Immediate Police Action & FIR Prepared under Section 173 BNSS",
         "ai_engine": "Indicative Keyword Rule Engine (Fallback)"

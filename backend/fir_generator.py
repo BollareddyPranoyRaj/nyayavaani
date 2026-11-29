@@ -337,7 +337,10 @@ def generate_official_fir_pdf(
     elements.append(Paragraph("<b>12. First Information Contents (Certified Telephonic Deposition):</b>", item_label_style))
     elements.append(Spacer(1, 2))
 
-    vernacular_font = get_script_font(transcript_original)
+    safe_original = transcript_original.replace("•", " | ").strip()
+    safe_en = transcript_en.replace("•", " | ").strip()
+
+    vernacular_font = get_script_font(safe_original)
     vernacular_narrative_style = ParagraphStyle(
         'VernacularNarrative',
         parent=styles['Normal'],
@@ -347,18 +350,28 @@ def generate_official_fir_pdf(
         textColor=colors.HexColor('#1a202c')
     )
 
+    en_font = get_script_font(safe_en)
+    en_narrative_style = ParagraphStyle(
+        'EnglishNarrative',
+        parent=styles['Normal'],
+        fontSize=8,
+        leading=11,
+        fontName=en_font,
+        textColor=colors.HexColor('#1a202c')
+    )
+
     statement_table_data = [
         [
             Paragraph("<b>(A) Original Spoken Audio Statement (Vernacular):</b>", narrative_style)
         ],
         [
-            Paragraph(f"\"{transcript_original}\"", vernacular_narrative_style)
+            Paragraph(f"\"{safe_original}\"", vernacular_narrative_style)
         ],
         [
             Paragraph("<b>(B) Certified Legal English Translation for Police Record:</b>", narrative_style)
         ],
         [
-            Paragraph(f"\"{transcript_en}\"", narrative_style)
+            Paragraph(f"\"{safe_en}\"", en_narrative_style)
         ]
     ]
     st_table = Table(statement_table_data, colWidths=[540])

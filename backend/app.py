@@ -183,6 +183,11 @@ def translate_to_certified_english(transcript: str, detected_lang: str) -> str:
     if "namaskaram" in lower or "namaste" in lower or "andar" in lower or "andhari" in lower:
         return "Namaste / Greetings to the officer."
     
+    if any(w in lower for w in ["దొంగిలించబడినవి", "దొంగిలించారు", "దొంగతనం", "యూటీఆర్", "utr", "dabbulu", "dabbu"]):
+        if any(w in lower for w in ["బ్యాంక్", "బ్యాంకు", "bank", "account", "ఖాతా"]):
+            return "Complainant states money was stolen/unauthorizedly deducted from their bank account; states transaction UTR reference will be provided for official account freeze."
+        return "Complainant states money or valuable property was stolen/deducted without consent."
+
     if "dabbulu" in lower or "dabbu" in lower:
         if any(w in lower for w in ["poyayi", "teesaru", "cut", "stolen", "gone"]):
             return "Complainant states their money was unauthorizedly deducted / stolen from their bank account."
@@ -247,9 +252,10 @@ async def process_audio_call(
             detected_lang = "te-IN (Telugu Vernacular)"
     
     # Maintain full conversation deposition history so clicking tap to speak never loses previous words
-    if history and history.strip():
-        combined_original = f"{history.strip()} • {transcript}"
-        utterances = [s.strip() for s in history.split(" • ") if s.strip()] + [transcript]
+    clean_history = history.replace("•", " | ").strip() if history else ""
+    if clean_history:
+        combined_original = f"{clean_history} | {transcript}"
+        utterances = [s.strip() for s in clean_history.split(" | ") if s.strip()] + [transcript]
     else:
         combined_original = transcript
         utterances = [transcript]
@@ -257,6 +263,13 @@ async def process_audio_call(
     # Run Multi-Turn Conversational Intake Agent
     intake_res = intake_agent.process_turn(utterances, detected_lang=lang)
     extracted = intake_res.get("extracted_slots", {})
+
+    # Ensure transcript_en is authentic certified English and does not contain raw Indic glyphs
+    extracted_en = extracted.get("transcript_en", "")
+    if not extracted_en or any('\u0C00' <= c <= '\u0C7F' or '\u0900' <= c <= '\u097F' for c in extracted_en):
+        certified_en = translate_to_certified_english(combined_original, lang)
+    else:
+        certified_en = extracted_en
 
     reasoning_result = {
         "incident_type": extracted.get("incident_type", "Citizen Grievance"),
@@ -272,7 +285,7 @@ async def process_audio_call(
             "suspect_channel": extracted.get("suspect_channel_or_number", "Cellular Line"),
             "transaction_evidence": extracted.get("transaction_or_evidence", "On Telephonic Record")
         },
-        "transcript_en": extracted.get("transcript_en") or translate_to_certified_english(combined_original, lang),
+        "transcript_en": certified_en,
         "timbre_voice_script": intake_res.get("timbre_voice_script", "మీ ఫిర్యాదు నమోదు చేయబడింది."),
         "action_taken": "Official FIR Docket Compiled under Section 173 BNSS",
         "ai_engine": "Gemini 2.5 Flash Intake Agent"
